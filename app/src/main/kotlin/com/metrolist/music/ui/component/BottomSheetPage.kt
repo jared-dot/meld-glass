@@ -5,6 +5,9 @@
 
 package com.metrolist.music.ui.component
 
+import com.metrolist.music.ui.components.glass.GlassRole
+import com.metrolist.music.ui.components.glass.LocalGlassBackdrop
+import com.metrolist.music.ui.components.glass.liquidGlass
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -69,7 +72,8 @@ fun BottomSheetPage(
             state.isVisible = false
         },
         sheetState = sheetState,
-        containerColor = background,
+        containerColor = Color.Transparent,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         contentColor = MaterialTheme.colorScheme.onSurface,
         dragHandle = {
             Box(
@@ -80,7 +84,10 @@ fun BottomSheetPage(
                     .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f))
             )
         },
-        modifier = modifier.fillMaxHeight()
+        modifier = modifier.fillMaxHeight().liquidGlass(
+            GlassRole.BottomSheet, LocalGlassBackdrop.current,
+            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), surfaceColor = background,
+        )
     ) {
         Column(
             modifier = Modifier

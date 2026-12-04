@@ -5,6 +5,9 @@
 
 package com.metrolist.music.ui.component
 
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.runtime.getValue
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -29,8 +32,10 @@ fun PlayerSliderTrack(
     sliderState: SliderState,
     modifier: Modifier = Modifier,
     colors: SliderColors = SliderDefaults.colors(),
-    trackHeight: Dp = 10.dp
+    trackHeight: Dp = 6.dp,
+    dragging: Boolean = false
 ) {
+    val animatedHeight by animateDpAsState(if (dragging) trackHeight + 5.dp else trackHeight, spring(), label = "scrubberHeight")
     val inactiveTrackColor = colors.inactiveTrackColor
     val activeTrackColor = colors.activeTrackColor
     val inactiveTickColor = colors.inactiveTickColor
@@ -39,7 +44,7 @@ fun PlayerSliderTrack(
     Canvas(
         modifier
             .fillMaxWidth()
-            .height(trackHeight)
+            .height(trackHeight + 5.dp)
     ) {
         drawTrack(
             stepsToTickFractions(sliderState.steps),
@@ -53,7 +58,7 @@ fun PlayerSliderTrack(
             activeTrackColor,
             inactiveTickColor,
             activeTickColor,
-            trackHeight
+            animatedHeight
         )
     }
 }

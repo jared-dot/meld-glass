@@ -5,6 +5,7 @@
 
 package com.metrolist.music.ui.screens.settings
 
+import com.metrolist.music.ui.theme.EditorialTitle
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Build
@@ -64,7 +65,7 @@ fun SettingsScreen(
         Modifier
             .windowInsetsPadding(LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = 20.dp)
     ) {
         Spacer(
             Modifier.windowInsetsPadding(
@@ -270,7 +271,7 @@ fun SettingsScreen(
     }
 
     TopAppBar(
-        title = { Text(stringResource(R.string.settings)) },
+        title = { Text(stringResource(R.string.settings), style = EditorialTitle) },
         navigationIcon = {
             IconButton(
                 onClick = navController::navigateUp,

@@ -5,6 +5,7 @@
 
 package com.metrolist.music.extensions
 
+import com.metrolist.music.ui.utils.resize
 import android.os.Bundle
 import androidx.core.net.toUri
 import androidx.media3.common.MediaItem
@@ -44,7 +45,7 @@ fun MediaMetadata.toMediaItem(): MediaItem {
                 .setTitle(resolvedMetadata.title)
                 .setSubtitle(artistNames)
                 .setArtist(artistNames)
-                .setArtworkUri(resolvedMetadata.thumbnailUrl?.toUri())
+                .setArtworkUri(resolvedMetadata.thumbnailUrl?.resize(720, 720)?.toUri())
                 .setAlbumTitle(resolvedMetadata.album?.title)
                 .setAlbumArtist(resolvedMetadata.artists.firstOrNull()?.name)
                 .setDisplayTitle(resolvedMetadata.title)
@@ -52,7 +53,7 @@ fun MediaMetadata.toMediaItem(): MediaItem {
                 .setIsBrowsable(false)
                 .setIsPlayable(true)
                 .setExtras(Bundle().apply {
-                    resolvedMetadata.thumbnailUrl?.let { putString("artwork_uri", it) }
+                    resolvedMetadata.thumbnailUrl?.let { putString("artwork_uri", it.resize(720, 720)) }
                 })
                 .build(),
         ).build()
@@ -77,11 +78,11 @@ fun MediaItem.withUpdatedMetadata(updatedMetadata: MediaMetadata): MediaItem {
                 .setDisplayTitle(resolvedMetadata.title)
                 .setSubtitle(artistNames)
                 .setArtist(artistNames)
-                .setArtworkUri(resolvedMetadata.thumbnailUrl?.toUri())
+                .setArtworkUri(resolvedMetadata.thumbnailUrl?.resize(720, 720)?.toUri())
                 .setAlbumTitle(resolvedMetadata.album?.title)
                 .setAlbumArtist(resolvedMetadata.artists.firstOrNull()?.name)
                 .setExtras(Bundle().apply {
-                    resolvedMetadata.thumbnailUrl?.let { putString("artwork_uri", it) }
+                    resolvedMetadata.thumbnailUrl?.let { putString("artwork_uri", it.resize(720, 720)) }
                 })
                 .build(),
         ).build()

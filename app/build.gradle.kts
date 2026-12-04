@@ -7,8 +7,6 @@ if (localPropertiesFile.exists()) {
     localProperties.load(localPropertiesFile.inputStream())
 }
 
-val baseApplicationId = "com.metrolist.music"
-val applicationIdOverride = System.getenv("METROLIST_APPLICATION_ID")?.takeIf { it.isNotBlank() }
 val appNameOverride = System.getenv("METROLIST_APP_NAME")?.takeIf { it.isNotBlank() }
 val buildCommit =
     System.getenv("METROLIST_BUILD_COMMIT")
@@ -16,12 +14,17 @@ val buildCommit =
         ?.takeIf { it.matches(Regex("[0-9a-fA-F]{7,40}")) }
         ?.take(7)
         ?.lowercase()
-val debugKeystorePathOverride = System.getenv("METROLIST_DEBUG_KEYSTORE_PATH")?.takeIf { it.isNotBlank() }
-val debugKeystorePassword = System.getenv("METROLIST_DEBUG_KEYSTORE_PASSWORD")?.takeIf { it.isNotBlank() } ?: "android"
-val debugKeyAlias = System.getenv("METROLIST_DEBUG_KEY_ALIAS")?.takeIf { it.isNotBlank() } ?: "androiddebugkey"
-val debugKeyPassword = System.getenv("METROLIST_DEBUG_KEY_PASSWORD")?.takeIf { it.isNotBlank() } ?: "android"
-val persistentDebugKeystoreFile = file("persistent-debug.keystore")
-val workflowDebugKeystoreFile = debugKeystorePathOverride?.let(::file)
+val glassKeystorePath = System.getenv("KEYSTORE_FILE")?.takeIf { it.isNotBlank() }
+val glassStorePassword = System.getenv("KEYSTORE_PASSWORD")?.takeIf { it.isNotBlank() }
+val glassKeyAlias = System.getenv("KEY_ALIAS")?.takeIf { it.isNotBlank() }
+val glassKeyPassword = System.getenv("KEY_PASSWORD")?.takeIf { it.isNotBlank() }
+val hasGlassSigning = glassKeystorePath != null
+if (hasGlassSigning) {
+    require(listOf(glassStorePassword, glassKeyAlias, glassKeyPassword).all { it != null }) {
+        "KEYSTORE_FILE requires KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD"
+    }
+    require(file(requireNotNull(glassKeystorePath)).isFile) { "KEYSTORE_FILE does not exist" }
+}
 
 plugins {
     id("com.android.application")
@@ -37,7 +40,8 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = applicationIdOverride ?: "com.meld.app"
+        applicationId = "com.meld.app"
+        applicationIdSuffix = ".glass"
         minSdk = 26
         targetSdk = 36
         versionCode = 30
@@ -45,7 +49,7 @@ android {
         val baseVersionName = requireNotNull(versionName)
         buildConfigField("String", "BASE_VERSION_NAME", "\"$baseVersionName\"")
         buildCommit?.let { versionName = "$baseVersionName+$it" }
-        resValue("string", "app_name", appNameOverride ?: "Meld")
+        resValue("string", "app_name", appNameOverride ?: "Meld Glass")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
@@ -100,23 +104,13 @@ android {
     }
 
     signingConfigs {
-        create("persistentDebug") {
-            storeFile = persistentDebugKeystoreFile
-            storePassword = "android"
-            keyAlias = "androiddebugkey"
-            keyPassword = "android"
-        }
-        create("workflowDebug") {
-            storeFile = workflowDebugKeystoreFile ?: persistentDebugKeystoreFile
-            storePassword = debugKeystorePassword
-            keyAlias = debugKeyAlias
-            keyPassword = debugKeyPassword
-        }
-        create("release") {
-            storeFile = file("keystore/release.keystore")
-            storePassword = System.getenv("STORE_PASSWORD")
-            keyAlias = System.getenv("KEY_ALIAS")
-            keyPassword = System.getenv("KEY_PASSWORD")
+        if (hasGlassSigning) {
+            create("glass") {
+                storeFile = file(requireNotNull(glassKeystorePath))
+                storePassword = glassStorePassword
+                keyAlias = glassKeyAlias
+                keyPassword = glassKeyPassword
+            }
         }
         getByName("debug") {
             keyAlias = "androiddebugkey"
@@ -128,8 +122,9 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = true
-            isShrinkResources = true
+            isMinifyEnabled = false
+            isShrinkResources = false
+            signingConfig = signingConfigs.getByName(if (hasGlassSigning) "glass" else "debug")
             isCrunchPngs = false
             isDebuggable = false
             proguardFiles(
@@ -141,21 +136,8 @@ android {
             }
         }
         debug {
-            if (applicationIdOverride == null) {
-                applicationIdSuffix = ".debug"
-            }
             isDebuggable = true
-            if (appNameOverride == null) {
-                resValue("string", "app_name", "Meld Debug")
-            }
-            signingConfig =
-                if (workflowDebugKeystoreFile != null) {
-                    signingConfigs.getByName("workflowDebug")
-                } else if (persistentDebugKeystoreFile.exists()) {
-                    signingConfigs.getByName("persistentDebug")
-                } else {
-                    signingConfigs.getByName("debug")
-                }
+            signingConfig = signingConfigs.getByName(if (hasGlassSigning) "glass" else "debug")
             ndk {
                 debugSymbolLevel = "FULL"
             }
@@ -282,6 +264,10 @@ dependencies {
     implementation(libs.compose.ui.util)
     implementation(libs.compose.animation)
     implementation(libs.compose.reorderable)
+
+    implementation(libs.haze.core)
+    implementation(libs.haze.blur)
+    implementation(libs.haze.glass)
 
     implementation(libs.viewmodel.compose)
     implementation(libs.lifecycle.process)

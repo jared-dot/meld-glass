@@ -13,6 +13,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.SaverScope
@@ -64,8 +65,13 @@ fun MetrolistTheme(
     // Use standard MaterialTheme instead of MaterialExpressiveTheme
     MaterialTheme(
         colorScheme = colorScheme,
-        content = content,
-    )
+        typography = MeldTypography,
+    ) {
+        CompositionLocalProvider(
+            LocalGlassAppearance provides GlassAppearance(darkTheme, pureBlack),
+            content = content,
+        )
+    }
 }
 
 fun Bitmap.extractThemeColor(): Color = Color(

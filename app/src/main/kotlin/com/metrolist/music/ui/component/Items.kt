@@ -263,9 +263,9 @@ inline fun ListItem(
         verticalAlignment = Alignment.CenterVertically,
         modifier = if (isActive) {
             modifier // playing highlight
-                .height(ListItemHeight)
-                .padding(horizontal = 8.dp)
-                .clip(RoundedCornerShape(8.dp))
+                .height(ListItemHeight + 6.dp)
+                .padding(horizontal = 12.dp)
+                .clip(RoundedCornerShape(14.dp))
                 .background(
                     color = // selected active
                         if (isSelected == true) MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
@@ -273,14 +273,14 @@ inline fun ListItem(
                 )
         } else if (isSelected == true) {
             modifier // inactive selected
-                .height(ListItemHeight)
-                .padding(horizontal = 8.dp)
-                .clip(RoundedCornerShape(8.dp))
+                .height(ListItemHeight + 6.dp)
+                .padding(horizontal = 12.dp)
+                .clip(RoundedCornerShape(14.dp))
                 .background(color = MaterialTheme.colorScheme.inversePrimary.copy(alpha = 0.4f))
         } else {
             modifier // default
-                .height(ListItemHeight)
-                .padding(horizontal = 8.dp)
+                .height(ListItemHeight + 6.dp)
+                .padding(horizontal = 12.dp)
         }
     ) {
         Box(

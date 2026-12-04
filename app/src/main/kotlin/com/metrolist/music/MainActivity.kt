@@ -5,6 +5,10 @@
 
 package com.metrolist.music
 
+import com.metrolist.music.ui.theme.EditorialTitle
+import dev.chrisbanes.haze.HazeState
+import com.metrolist.music.ui.components.glass.LocalGlassBackdrop
+import com.metrolist.music.ui.components.glass.liquidGlassSource
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.ForegroundServiceStartNotAllowedException
@@ -833,6 +837,7 @@ class MainActivity : FragmentActivity() {
 
                 val showRail = (isLandscape || isTablet) && !inSearchScreen
 
+                val glassBackdrop = remember { HazeState() }
                 val navPadding =
                     if (shouldShowNavigationBar && !showRail) {
                         if (slimNav) SlimNavBarHeight else NavigationBarHeight
@@ -841,7 +846,7 @@ class MainActivity : FragmentActivity() {
                     }
 
                 val navigationBarHeight by animateDpAsState(
-                    targetValue = if (shouldShowNavigationBar && !showRail) NavigationBarHeight else 0.dp,
+                    targetValue = if (shouldShowNavigationBar && !showRail) navPadding else 0.dp,
                     animationSpec = NavigationBarAnimationSpec,
                     label = "navBarHeight",
                 )
@@ -869,12 +874,15 @@ class MainActivity : FragmentActivity() {
                         shouldShowNavigationBar,
                         playerBottomSheetState.isDismissed,
                         showRail,
+                        navPadding,
+                        useNewMiniPlayerDesign,
                     ) {
                         var bottom = bottomInset
                         if (shouldShowNavigationBar && !showRail) {
-                            bottom += NavigationBarHeight
+                            bottom += navPadding
                         }
-                        if (!playerBottomSheetState.isDismissed) bottom += MiniPlayerHeight
+                        if (!playerBottomSheetState.isDismissed) bottom += MiniPlayerHeight +
+                            (if (useNewMiniPlayerDesign) MiniPlayerBottomSpacing else 0.dp)
                         windowsInsets
                             .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)
                             .add(WindowInsets(top = AppBarHeight, bottom = bottom))
@@ -1037,6 +1045,7 @@ class MainActivity : FragmentActivity() {
                 val artistNameAliases by ArtistNameAliases.aliases.collectAsStateWithLifecycle()
 
                 CompositionLocalProvider(
+                    LocalGlassBackdrop provides glassBackdrop,
                     LocalDatabase provides database,
                     LocalNavController provides navController,
                     LocalContentColor provides if (pureBlack) Color.White else contentColorFor(MaterialTheme.colorScheme.surface),
@@ -1066,7 +1075,8 @@ class MainActivity : FragmentActivity() {
                                         title = {
                                             Text(
                                                 text = currentTitleRes?.let { stringResource(it) } ?: "",
-                                                style = MaterialTheme.typography.titleLarge,
+                                                style = EditorialTitle,
+                                                maxLines = 1,
                                             )
                                         },
                                         actions = {
@@ -1129,7 +1139,7 @@ class MainActivity : FragmentActivity() {
                                         modifier =
                                             Modifier.windowInsetsPadding(
                                                 if (showRail) {
-                                                    WindowInsets(left = NavigationBarHeight)
+                                                    WindowInsets(left = NavigationBarHeight + 12.dp)
                                                         .add(cutoutInsets.only(WindowInsetsSides.Start))
                                                 } else {
                                                     cutoutInsets.only(WindowInsetsSides.Start + WindowInsetsSides.End)
@@ -1202,7 +1212,7 @@ class MainActivity : FragmentActivity() {
                                 }
 
                             // Pre-calculate values for graphicsLayer to avoid reading state during composition
-                            val navBarTotalHeight = bottomInset + NavigationBarHeight
+                            val navBarTotalHeight = bottomInset + (if (slimNav) SlimNavBarHeight else NavigationBarHeight)
 
                             if (!showRail && currentRoute != "wrapped") {
                                 Box {
@@ -1220,6 +1230,7 @@ class MainActivity : FragmentActivity() {
                                         onItemClick = onNavItemClick,
                                         pureBlack = pureBlack,
                                         slimNav = slimNav,
+                                        backdropEnabled = shouldShowNavigationBar && !playerBottomSheetState.isExpanded,
                                         onSearchLongClick = onSearchLongClick,
                                         onHomeLongHold = { showAccountDialog = true },
                                         modifier =
@@ -1240,7 +1251,7 @@ class MainActivity : FragmentActivity() {
                                                             val progress = playerBottomSheetState.progress.coerceIn(0f, 1f)
                                                             val slideOffset = totalHeightPx * progress
                                                             val hideOffset =
-                                                                totalHeightPx * (1 - navBarHeightPx / NavigationBarHeight.toPx())
+                                                                totalHeightPx * (1 - navBarHeightPx / (if (slimNav) SlimNavBarHeight else NavigationBarHeight).toPx())
                                                             slideOffset + hideOffset
                                                         }
                                                 },
@@ -1263,7 +1274,7 @@ class MainActivity : FragmentActivity() {
                                                         } else {
                                                             1f
                                                         }
-                                                }.background(baseBg),
+                                                }.background(baseBg.copy(alpha = 0f)),
                                     )
                                 }
                             } else {
@@ -1288,7 +1299,7 @@ class MainActivity : FragmentActivity() {
                                                 val progress = playerBottomSheetState.progress
                                                 alpha =
                                                     if (progress > 0f || (useNewMiniPlayerDesign && !shouldShowNavigationBar)) 0f else 1f
-                                            }.background(baseBg),
+                                            }.background(baseBg.copy(alpha = 0f)),
                                 )
                             }
                         },
@@ -1341,7 +1352,7 @@ class MainActivity : FragmentActivity() {
                                     onHomeLongHold = { showAccountDialog = true },
                                 )
                             }
-                            Box(Modifier.weight(1f)) {
+                            Box(Modifier.weight(1f).liquidGlassSource(glassBackdrop)) {
                                 // NavHost with animations (Material 3 Expressive style)
                                 NavHost(
                                     navController = navController,

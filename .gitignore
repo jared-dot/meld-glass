@@ -120,3 +120,6 @@ app/src/main/cpp/coverart/
 .cortexkit
 .mcp.json
 *.har
+
+# Meld Glass local signing material
+/app/meld-glass.jks

@@ -5,6 +5,9 @@
 
 package com.metrolist.music.ui.screens.search
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.asPaddingValues
@@ -191,6 +194,8 @@ fun SearchScreen(
                             modifier =
                                 Modifier
                                     .weight(1f)
+                                    .background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape)
+                                    .padding(horizontal = 16.dp, vertical = 12.dp)
                                     .focusRequester(focusRequester),
                             textStyle =
                                 TextStyle(

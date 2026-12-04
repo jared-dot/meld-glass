@@ -5,6 +5,7 @@
 
 package com.metrolist.music.ui.component
 
+import androidx.compose.foundation.shape.CircleShape
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -190,7 +191,7 @@ internal fun LyricsActionOverlay(
             enter = slideInVertically { it } + fadeIn(),
             exit = slideOutVertically { it } + fadeOut()
         ) {
-            FilledTonalButton(onClick = onSyncClick) {
+            FilledTonalButton(onClick = onSyncClick, shape = CircleShape) {
                 Icon(painterResource(R.drawable.sync), stringResource(R.string.auto_scroll), Modifier.size(20.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(R.string.auto_scroll))
@@ -206,11 +207,12 @@ internal fun LyricsActionOverlay(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                FilledTonalButton(onClick = onCancelSelection) {
+                FilledTonalButton(onClick = onCancelSelection, shape = CircleShape) {
                     Icon(painterResource(R.drawable.close), stringResource(R.string.cancel), Modifier.size(20.dp))
                 }
                 FilledTonalButton(
                     onClick = onShareSelection,
+                    shape = CircleShape,
                     enabled = anySelected
                 ) {
                     Icon(painterResource(R.drawable.share), stringResource(R.string.share_selected), Modifier.size(20.dp))

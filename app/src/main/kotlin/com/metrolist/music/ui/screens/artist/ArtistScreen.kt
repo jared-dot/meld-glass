@@ -5,6 +5,8 @@
 
 package com.metrolist.music.ui.screens.artist
 
+import com.metrolist.music.ui.theme.ArtworkHeader
+import com.metrolist.music.ui.theme.EditorialTitle
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -306,7 +308,7 @@ fun ArtistScreen(
                 item(key = "header") {
                     val thumbnail = artistPage?.artist?.thumbnail ?: libraryArtist?.artist?.thumbnailUrl
 
-                    Box {
+                    ArtworkHeader(thumbnail) {
                         // Artist Image with offset
                         if (thumbnail != null) {
                             Box(
@@ -362,11 +364,11 @@ fun ArtistScreen(
                                 // Artist Name
                                 Text(
                                     text = displayArtistName ?: "Unknown",
-                                    style = MaterialTheme.typography.headlineLarge,
+                                    style = EditorialTitle,
                                     fontWeight = FontWeight.Bold,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
-                                    fontSize = 32.sp,
+                                    fontSize = 34.sp,
                                     modifier = Modifier.padding(bottom = 16.dp),
                                 )
 

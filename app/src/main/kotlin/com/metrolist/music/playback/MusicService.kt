@@ -188,7 +188,6 @@ import com.metrolist.music.constants.StopMusicOnTaskClearKey
 import com.metrolist.music.constants.SimilarContent
 import com.metrolist.music.constants.SkipSilenceInstantKey
 import com.metrolist.music.constants.SkipSilenceKey
-import com.metrolist.music.constants.StopMusicOnTaskClearKey
 import com.metrolist.music.db.MusicDatabase
 import com.metrolist.music.db.entities.Event
 import com.metrolist.music.db.entities.FormatEntity
@@ -1733,7 +1732,7 @@ class MusicService :
                                 R.string.action_like
                             },
                         ),
-                    ).setIconResId(if (isLiked == true) R.drawable.ic_heart else R.drawable.ic_heart_outline)
+                    ).setIconResId(if (isLiked == true) R.drawable.auto_ic_heart else R.drawable.auto_ic_heart_outline)
                     .setSessionCommand(CommandToggleLike)
                     // Enable as long as a track is playing, even if it isn't cached in the
                     // local DB yet (e.g. Spotify/YouTube tracks). toggleLike() inserts it on demand.
@@ -1752,9 +1751,9 @@ class MusicService :
                         ),
                     ).setIconResId(
                         when (player.repeatMode) {
-                            REPEAT_MODE_OFF -> R.drawable.repeat
-                            REPEAT_MODE_ONE -> R.drawable.repeat_one_on
-                            REPEAT_MODE_ALL -> R.drawable.repeat_on
+                            REPEAT_MODE_OFF -> R.drawable.auto_repeat
+                            REPEAT_MODE_ONE -> R.drawable.auto_repeat_one_on
+                            REPEAT_MODE_ALL -> R.drawable.auto_repeat_on
                             else -> throw IllegalStateException()
                         },
                     ).setSessionCommand(CommandToggleRepeatMode)
@@ -1762,20 +1761,20 @@ class MusicService :
                 CommandButton
                     .Builder()
                     .setDisplayName(getString(if (player.shuffleModeEnabled) R.string.action_shuffle_off else R.string.action_shuffle_on))
-                    .setIconResId(if (player.shuffleModeEnabled) R.drawable.shuffle_on else R.drawable.shuffle)
+                    .setIconResId(if (player.shuffleModeEnabled) R.drawable.auto_shuffle_on else R.drawable.auto_shuffle)
                     .setSessionCommand(CommandToggleShuffle)
                     .build(),
                 CommandButton
                     .Builder()
                     .setDisplayName(getString(R.string.start_radio))
-                    .setIconResId(R.drawable.radio)
+                    .setIconResId(R.drawable.auto_radio)
                     .setSessionCommand(CommandToggleStartRadio)
                     .setEnabled(currentSong.value != null)
                     .build(),
                 CommandButton
                     .Builder()
                     .setDisplayName(getString(R.string.android_auto_target_playlist))
-                    .setIconResId(R.drawable.playlist_add)
+                    .setIconResId(R.drawable.auto_playlist_add)
                     .setSessionCommand(CommandAddToTargetPlaylist)
                     .setEnabled(currentSong.value != null)
                     .build(),

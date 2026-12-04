@@ -5,6 +5,21 @@
 
 package com.metrolist.music.ui.component
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.ui.unit.dp
+import com.metrolist.music.ui.components.glass.GlassRole
+import com.metrolist.music.ui.components.glass.LocalGlassBackdrop
+import com.metrolist.music.ui.components.glass.liquidGlass
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Spacer
@@ -62,8 +77,9 @@ fun AppNavigationRail(
     val viewConfiguration = LocalViewConfiguration.current
 
     NavigationRail(
-        modifier = modifier,
-        containerColor = containerColor
+        modifier = modifier.padding(horizontal = 6.dp, vertical = 12.dp)
+            .liquidGlass(GlassRole.Navigation, shape = CircleShape, surfaceColor = containerColor),
+        containerColor = Color.Transparent
     ) {
         Spacer(modifier = Modifier.weight(1f))
 
@@ -71,6 +87,7 @@ fun AppNavigationRail(
             val isSelected = remember(currentRoute, screen.route) {
                 isRouteSelected(currentRoute, screen.route, navigationItems)
             }
+            val iconScale by animateFloatAsState(if (isSelected) 1.08f else 1f, spring(), label = "glassTabScale")
             val currentIsSelected by rememberUpdatedState(isSelected)
             val iconRes = remember(isSelected, screen) {
                 if (isSelected) screen.iconIdActive else screen.iconIdInactive
@@ -91,7 +108,7 @@ fun AppNavigationRail(
                                 delay(if (isHomeHoldItem) 15_000L else viewConfiguration.longPressTimeoutMillis)
                                 isLongClick = true
                                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                if (isHomeHoldItem) onHomeLongHold.invoke() else onSearchLongClick?.invoke()
+                                if (isHomeHoldItem) onHomeLongHold?.invoke() else onSearchLongClick?.invoke()
                             }
                             is PressInteraction.Release -> {
                                 if (!isLongClick) {
@@ -118,7 +135,8 @@ fun AppNavigationRail(
                 icon = {
                     Icon(
                         painter = painterResource(id = iconRes),
-                        contentDescription = stringResource(screen.titleId)
+                        contentDescription = stringResource(screen.titleId),
+                        modifier = Modifier.graphicsLayer { scaleX = iconScale; scaleY = iconScale }
                     )
                 }
             )
@@ -136,6 +154,7 @@ fun AppNavigationBar(
     modifier: Modifier = Modifier,
     pureBlack: Boolean = false,
     slimNav: Boolean = false,
+    backdropEnabled: Boolean = true,
     onSearchLongClick: (() -> Unit)? = null,
     onHomeLongHold: (() -> Unit)? = null,
 ) {
@@ -145,14 +164,19 @@ fun AppNavigationBar(
     val viewConfiguration = LocalViewConfiguration.current
 
     NavigationBar(
-        modifier = modifier,
-        containerColor = containerColor,
-        contentColor = contentColor
+        modifier = modifier
+            .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
+            .padding(horizontal = 12.dp, vertical = 4.dp)
+            .liquidGlass(GlassRole.Navigation, if (backdropEnabled) LocalGlassBackdrop.current else null, surfaceColor = containerColor),
+        containerColor = Color.Transparent,
+        contentColor = contentColor,
+        windowInsets = WindowInsets(0, 0, 0, 0)
     ) {
         navigationItems.forEach { screen ->
             val isSelected = remember(currentRoute, screen.route) {
                 isRouteSelected(currentRoute, screen.route, navigationItems)
             }
+            val iconScale by animateFloatAsState(if (isSelected) 1.08f else 1f, spring(), label = "glassTabScale")
             val currentIsSelected by rememberUpdatedState(isSelected)
             val iconRes = remember(isSelected, screen) {
                 if (isSelected) screen.iconIdActive else screen.iconIdInactive
@@ -173,7 +197,7 @@ fun AppNavigationBar(
                                 delay(if (isHomeHoldItem) 15_000L else viewConfiguration.longPressTimeoutMillis)
                                 isLongClick = true
                                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                if (isHomeHoldItem) onHomeLongHold.invoke() else onSearchLongClick?.invoke()
+                                if (isHomeHoldItem) onHomeLongHold?.invoke() else onSearchLongClick?.invoke()
                             }
                             is PressInteraction.Release -> {
                                 if (!isLongClick) {
@@ -189,6 +213,7 @@ fun AppNavigationBar(
             }
 
             NavigationBarItem(
+                colors = NavigationBarItemDefaults.colors(indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)),
                 selected = isSelected,
                 onClick = {
                     if (!isSearchItem && !isHomeHoldItem) {
@@ -200,7 +225,8 @@ fun AppNavigationBar(
                 icon = {
                     Icon(
                         painter = painterResource(id = iconRes),
-                        contentDescription = stringResource(screen.titleId)
+                        contentDescription = stringResource(screen.titleId),
+                        modifier = Modifier.graphicsLayer { scaleX = iconScale; scaleY = iconScale }
                     )
                 },
                 label = if (!slimNav) {

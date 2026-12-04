@@ -5,6 +5,10 @@
 
 package com.metrolist.music.ui.component
 
+import android.view.accessibility.AccessibilityManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.animation.core.spring
+import androidx.compose.ui.draw.blur
 import android.graphics.BlurMaskFilter
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -143,9 +147,21 @@ internal fun LyricsLine(
 ) {
     val density = LocalDensity.current
     
+    val context = LocalContext.current
+    val accessibility = remember(context) { context.getSystemService(AccessibilityManager::class.java) }
+    val emphasize = accessibility?.isTouchExplorationEnabled != true && isSynced && isAutoScrollEnabled && !isSelectionModeActive && !item.isBackground
+    val lineScale by animateFloatAsState(if (emphasize && !isActiveLine) 0.96f else 1f, spring(), label = "lyricScale")
+    val blurRadius = if (emphasize && !isActiveLine && android.os.Build.VERSION.SDK_INT >= 31) {
+        (abs(index - displayedCurrentLineIndex).coerceAtMost(3) * 0.55f).dp
+    } else 0.dp
     val itemModifier = modifier
         .fillMaxWidth()
         .onSizeChanged { onSizeChanged(it.height) }
+        .graphicsLayer {
+            scaleX = lineScale; scaleY = lineScale
+            transformOrigin = TransformOrigin(if (lyricsTextPosition == LyricsPosition.RIGHT) 1f else if (lyricsTextPosition == LyricsPosition.CENTER) 0.5f else 0f, 0.5f)
+        }
+        .then(if (blurRadius > 0.dp) Modifier.blur(blurRadius) else Modifier)
         .clip(RoundedCornerShape(8.dp))
         .combinedClickable(
             onClick = onClick,

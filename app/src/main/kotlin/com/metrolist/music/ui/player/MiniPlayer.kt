@@ -7,6 +7,9 @@
 
 package com.metrolist.music.ui.player
 
+import com.metrolist.music.ui.components.glass.GlassRole
+import com.metrolist.music.ui.components.glass.LocalGlassBackdrop
+import com.metrolist.music.ui.components.glass.liquidGlass
 import android.content.res.Configuration
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -385,9 +388,11 @@ private fun NewMiniPlayer(
                     .then(if (isTabletLandscape) Modifier.width(500.dp).align(Alignment.Center) else Modifier.fillMaxWidth())
                     .height(64.dp)
                     .offset { IntOffset(offsetXAnimatable.value.roundToInt(), 0) }
-                    .clip(RoundedCornerShape(32.dp))
-                    .background(color = backgroundColor)
-                    .border(1.dp, outlineColor.copy(alpha = 0.3f), RoundedCornerShape(32.dp))
+                    .liquidGlass(
+                        role = GlassRole.MiniPlayer,
+                        backdrop = if (miniPlayerBackground == MiniPlayerBackgroundStyle.DEFAULT) LocalGlassBackdrop.current else null,
+                        surfaceColor = backgroundColor,
+                    )
                     .clickable(
                         interactionSource = interactionSource,
                         indication = LocalIndication.current,
@@ -756,8 +761,11 @@ private fun LegacyMiniPlayer(
                 .then(if (isTabletLandscape) Modifier.width(500.dp) else Modifier.fillMaxWidth())
                 .height(MiniPlayerHeight)
                 .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Horizontal))
-                .clip(RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp))
-                .background(
+                .padding(horizontal = 12.dp)
+                .liquidGlass(
+                    role = GlassRole.MiniPlayer,
+                    backdrop = LocalGlassBackdrop.current,
+                    surfaceColor =
                     if (pureBlack && isSystemInDarkTheme()) {
                         Color.Black
                     } else {

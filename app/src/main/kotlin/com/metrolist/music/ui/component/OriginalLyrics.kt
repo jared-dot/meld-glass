@@ -5,6 +5,10 @@
 
 package com.metrolist.music.ui.component
 
+import androidx.compose.ui.draw.blur
+import androidx.compose.animation.core.spring
+import android.view.accessibility.AccessibilityManager
+import kotlin.math.abs
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Intent
@@ -236,7 +240,7 @@ fun OriginalLyrics(
 
     val playerBackground by rememberEnumPreference(
         key = PlayerBackgroundStyleKey,
-        defaultValue = PlayerBackgroundStyle.DEFAULT,
+        defaultValue = PlayerBackgroundStyle.GRADIENT,
     )
 
     val darkTheme by rememberEnumPreference(DarkModeKey, defaultValue = DarkMode.AUTO)
@@ -1000,7 +1004,7 @@ fun OriginalLyrics(
                         )
                         val scale by animateFloatAsState(
                             targetValue = if (isActiveByIndex || isActiveByTime) 1.05f else 1f,
-                            animationSpec = tween(durationMillis = 400),
+                            animationSpec = spring(),
                         )
 
                         // Determine alignment based on agent for multi-singer support
@@ -1062,12 +1066,19 @@ fun OriginalLyrics(
                                 }
                             }
 
+                        val accessibility = remember(context) { context.getSystemService(AccessibilityManager::class.java) }
+                        val lyricBlur = if (isSynced && isAutoScrollEnabled && !isSelectionModeActive &&
+                            !isActiveByIndex && !isActiveByTime && !item.isBackground &&
+                            accessibility?.isTouchExplorationEnabled != true && android.os.Build.VERSION.SDK_INT >= 31) {
+                            (abs(index - displayedCurrentLineIndex).coerceAtMost(3) * 0.55f).dp
+                        } else 0.dp
+
                         // Smaller scale for background vocals
                         val bgScale = if (item.isBackground) 0.85f else 1f
 
                         Column(
                             modifier =
-                                itemModifier.graphicsLayer {
+                                itemModifier.then(if (lyricBlur > 0.dp) Modifier.blur(lyricBlur) else Modifier).graphicsLayer {
                                     this.alpha = if (item.isBackground) alpha * 0.8f else alpha
                                     this.scaleX = scale * bgScale
                                     this.scaleY = scale * bgScale

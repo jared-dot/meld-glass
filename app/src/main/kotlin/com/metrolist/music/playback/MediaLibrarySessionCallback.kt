@@ -5,6 +5,7 @@
 
 package com.metrolist.music.playback
 
+import com.metrolist.music.ui.utils.resize
 import android.content.ContentResolver
 import android.content.Context
 import android.net.Uri
@@ -295,7 +296,7 @@ constructor(
                                     artist.songCount,
                                     artist.songCount
                                 ),
-                                artist.artist.thumbnailUrl?.toUri(),
+                                artist.artist.thumbnailUrl?.resize(720, 720)?.toUri(),
                                 MediaMetadata.MEDIA_TYPE_ARTIST,
                             )
                         }
@@ -308,7 +309,7 @@ constructor(
                                 album.artists.joinToString {
                                     it.name
                                 },
-                                album.album.thumbnailUrl?.toUri(),
+                                album.album.thumbnailUrl?.resize(720, 720)?.toUri(),
                                 MediaMetadata.MEDIA_TYPE_ALBUM,
                             )
                         }
@@ -450,7 +451,7 @@ constructor(
                                                     .setArtist(songItem.artists.joinToArtistString(getArtistSeparator(context)) {
                                                         ArtistNameAliases.resolve(it.id, it.name)
                                                     })
-                                                    .setArtworkUri(songItem.thumbnail.toUri())
+                                                    .setArtworkUri(songItem.thumbnail.resize(720, 720).toUri())
                                                     .setIsPlayable(true)
                                                     .setIsBrowsable(false)
                                                     .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
@@ -491,7 +492,7 @@ constructor(
                             artist.songCount,
                             artist.songCount,
                         ),
-                        artist.artist.thumbnailUrl?.toUri(),
+                        artist.artist.thumbnailUrl?.resize(720, 720)?.toUri(),
                         MediaMetadata.MEDIA_TYPE_ARTIST,
                     )
                 }
@@ -504,7 +505,7 @@ constructor(
                         album.artists.joinToString {
                             ArtistNameAliases.resolve(it.id, it.name)
                         },
-                        album.album.thumbnailUrl?.toUri(),
+                        album.album.thumbnailUrl?.resize(720, 720)?.toUri(),
                         MediaMetadata.MEDIA_TYPE_ALBUM,
                     )
                 }
@@ -729,7 +730,7 @@ constructor(
                                         .setArtist(songItem.artists.joinToArtistString(getArtistSeparator(context)) {
                                             ArtistNameAliases.resolve(it.id, it.name)
                                         })
-                                        .setArtworkUri(songItem.thumbnail.toUri())
+                                        .setArtworkUri(songItem.thumbnail.resize(720, 720).toUri())
                                         .setIsPlayable(true)
                                         .setIsBrowsable(false)
                                         .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
@@ -1047,7 +1048,9 @@ constructor(
                      .setArtist(artists.joinToArtistString(getArtistSeparator(context)) {
                          ArtistNameAliases.resolve(it.id, it.name)
                      })
-                     .setArtworkUri(song.thumbnailUrl?.toUri())
+                     .setAlbumTitle(album?.title)
+                     .setAlbumArtist(artists.firstOrNull()?.name)
+                     .setArtworkUri(song.thumbnailUrl?.resize(720, 720)?.toUri())
                     .setIsPlayable(isPlayable)
                     .setIsBrowsable(isBrowsable)
                     .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)
@@ -1070,7 +1073,7 @@ constructor(
                         "${MusicService.YOUTUBE_PLAYLIST}/${playlist.id}",
                         playlist.title,
                         playlist.author?.name ?: playlist.songCountText,
-                        playlist.thumbnail?.toUri(),
+                        playlist.thumbnail?.resize(720, 720)?.toUri(),
                         MediaMetadata.MEDIA_TYPE_PLAYLIST,
                     )
                 }
@@ -1139,7 +1142,7 @@ constructor(
                             .setTitle(track.name)
                             .setSubtitle(track.artists.joinToString(", ") { it.name })
                             .setArtist(track.artists.joinToString(", ") { it.name })
-                            .setArtworkUri(thumbnail?.toUri())
+                            .setArtworkUri(thumbnail?.resize(720, 720)?.toUri())
                             .setIsPlayable(true)
                             .setIsBrowsable(false)
                             .setMediaType(MediaMetadata.MEDIA_TYPE_MUSIC)

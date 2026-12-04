@@ -4,6 +4,8 @@
  */
 
 package com.metrolist.music
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.unit.sp
 
 import com.metrolist.music.ui.theme.EditorialTitle
 import dev.chrisbanes.haze.HazeState
@@ -758,8 +760,8 @@ class MainActivity : FragmentActivity() {
                 val routeIndexMap = remember(navigationItems) {
                     navigationItems.mapIndexed { i, s -> s.route to i }.toMap()
                 }
-                val (slimNav) = rememberPreference(SlimNavBarKey, defaultValue = false)
-                val (useNewMiniPlayerDesign) = rememberPreference(UseNewMiniPlayerDesignKey, defaultValue = true)
+                val slimNav = false
+                val useNewMiniPlayerDesign = true
                 val (defaultOpenTabInt) = rememberPreference(DefaultOpenTabKey, defaultValue = NavigationTab.HOME.name)
                 val defaultOpenTab = remember(defaultOpenTabInt) {
                     try {
@@ -1071,16 +1073,29 @@ class MainActivity : FragmentActivity() {
                                 exit = fadeOut(animationSpec = tween(durationMillis = 200)),
                             ) {
                                 Row {
-                                    TopAppBar(
+                                    if (currentTitleRes == R.string.home) {
+                                        Row(
+                                            Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)
+                                                .windowInsetsPadding(WindowInsets.systemBars.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+                                                .padding(start = 20.dp, end = 20.dp).height(AppBarHeight),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                        ) {
+                                            Text(stringResource(R.string.home), style = EditorialTitle.copy(fontSize = 34.sp, letterSpacing = (-1).sp), modifier = Modifier.weight(1f))
+                                            Box(Modifier.size(44.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant).clickable { showAccountDialog = true }, contentAlignment = Alignment.Center) {
+                                                if (accountImageUrl != null) AsyncImage(model = accountImageUrl, contentDescription = stringResource(R.string.account), contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                                                else Icon(painterResource(R.drawable.account), stringResource(R.string.account), Modifier.size(30.dp), tint = MaterialTheme.colorScheme.onSurface)
+                                            }
+                                        }
+                                    } else TopAppBar(
                                         title = {
                                             Text(
                                                 text = currentTitleRes?.let { stringResource(it) } ?: "",
-                                                style = EditorialTitle,
+                                                style = EditorialTitle.copy(fontSize = 34.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, letterSpacing = (-1).sp),
                                                 maxLines = 1,
                                             )
                                         },
                                         actions = {
-                                            if (showHistoryButton) {
+                                            if (currentTitleRes != R.string.home && showHistoryButton) {
                                                 IconButton(onClick = { navController.navigate("history") }) {
                                                     Icon(
                                                         painter = painterResource(R.drawable.history),
@@ -1088,7 +1103,7 @@ class MainActivity : FragmentActivity() {
                                                     )
                                                 }
                                             }
-                                            IconButton(onClick = { navController.navigate("stats") }) {
+                                            if (currentTitleRes != R.string.home) IconButton(onClick = { navController.navigate("stats") }) {
                                                 Icon(
                                                     painter = painterResource(R.drawable.stats),
                                                     contentDescription = stringResource(R.string.stats),
@@ -1114,7 +1129,7 @@ class MainActivity : FragmentActivity() {
                                                             contentDescription = stringResource(R.string.account),
                                                             modifier =
                                                                 Modifier
-                                                                    .size(24.dp)
+                                                                    .size(36.dp)
                                                                     .clip(CircleShape),
                                                         )
                                                     } else {
@@ -1130,8 +1145,8 @@ class MainActivity : FragmentActivity() {
                                         scrollBehavior = topAppBarScrollBehavior,
                                         colors =
                                             TopAppBarDefaults.topAppBarColors(
-                                                containerColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainer,
-                                                scrolledContainerColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainer,
+                                                containerColor = MaterialTheme.colorScheme.background,
+                                                scrolledContainerColor = MaterialTheme.colorScheme.background,
                                                 titleContentColor = MaterialTheme.colorScheme.onSurface,
                                                 actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
                                                 navigationIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1225,7 +1240,7 @@ class MainActivity : FragmentActivity() {
                                     }
 
                                     AppNavigationBar(
-                                        navigationItems = navigationItems,
+                                        navigationItems = navigationItems.filter { it != Screens.ListenTogether },
                                         currentRoute = currentRoute,
                                         onItemClick = onNavItemClick,
                                         pureBlack = pureBlack,

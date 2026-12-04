@@ -4,6 +4,19 @@
  */
 
 package com.metrolist.music.ui.component
+import androidx.compose.foundation.ExperimentalFoundationApi
+import com.metrolist.music.ui.components.glass.AppleRed
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.sp
 
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -12,7 +25,6 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.ui.unit.dp
 import com.metrolist.music.ui.components.glass.GlassRole
 import com.metrolist.music.ui.components.glass.LocalGlassBackdrop
@@ -25,8 +37,6 @@ import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Text
@@ -146,6 +156,7 @@ fun AppNavigationRail(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun AppNavigationBar(
     navigationItems: List<Screens>,
@@ -158,87 +169,19 @@ fun AppNavigationBar(
     onSearchLongClick: (() -> Unit)? = null,
     onHomeLongHold: (() -> Unit)? = null,
 ) {
-    val containerColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainer
-    val contentColor = if (pureBlack) Color.White else MaterialTheme.colorScheme.onSurfaceVariant
-    val haptics = LocalHapticFeedback.current
-    val viewConfiguration = LocalViewConfiguration.current
-
-    NavigationBar(
-        modifier = modifier
-            .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
-            .padding(horizontal = 12.dp, vertical = 4.dp)
-            .liquidGlass(GlassRole.Navigation, if (backdropEnabled) LocalGlassBackdrop.current else null, surfaceColor = containerColor),
-        containerColor = Color.Transparent,
-        contentColor = contentColor,
-        windowInsets = WindowInsets(0, 0, 0, 0)
-    ) {
+    Row(modifier.windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
+        .padding(horizontal = 12.dp, vertical = 4.dp).height(64.dp)
+        .liquidGlass(GlassRole.Navigation, if (backdropEnabled) LocalGlassBackdrop.current else null, surfaceColor = MaterialTheme.colorScheme.surface)
+        .padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         navigationItems.forEach { screen ->
-            val isSelected = remember(currentRoute, screen.route) {
-                isRouteSelected(currentRoute, screen.route, navigationItems)
+            val selected = isRouteSelected(currentRoute, screen.route, navigationItems)
+            val tint = if (selected) AppleRed else MaterialTheme.colorScheme.onSurface
+            Column(Modifier.weight(1f).fillMaxHeight().clip(CircleShape).background(if (selected) tint.copy(alpha = .08f) else Color.Transparent)
+                .combinedClickable(onClick = { onItemClick(screen, selected) }, onLongClick = when (screen) { Screens.Search -> onSearchLongClick; Screens.Home -> onHomeLongHold; else -> null }),
+                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                Icon(painterResource(if (selected) screen.iconIdActive else screen.iconIdInactive), stringResource(screen.titleId), Modifier.size(23.dp), tint = tint)
+                Text(stringResource(screen.titleId), fontSize = 11.sp, color = tint, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            val iconScale by animateFloatAsState(if (isSelected) 1.08f else 1f, spring(), label = "glassTabScale")
-            val currentIsSelected by rememberUpdatedState(isSelected)
-            val iconRes = remember(isSelected, screen) {
-                if (isSelected) screen.iconIdActive else screen.iconIdInactive
-            }
-
-            val isSearchItem = screen == Screens.Search && onSearchLongClick != null
-            val isHomeHoldItem = screen == Screens.Home && onHomeLongHold != null
-            val interactionSource = remember { MutableInteractionSource() }
-
-            // Long press detection using InteractionSource
-            if (isSearchItem || isHomeHoldItem) {
-                LaunchedEffect(interactionSource) {
-                    var isLongClick = false
-                    interactionSource.interactions.collectLatest { interaction ->
-                        when (interaction) {
-                            is PressInteraction.Press -> {
-                                isLongClick = false
-                                delay(if (isHomeHoldItem) 15_000L else viewConfiguration.longPressTimeoutMillis)
-                                isLongClick = true
-                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                if (isHomeHoldItem) onHomeLongHold?.invoke() else onSearchLongClick?.invoke()
-                            }
-                            is PressInteraction.Release -> {
-                                if (!isLongClick) {
-                                    onItemClick(screen, currentIsSelected)
-                                }
-                            }
-                            is PressInteraction.Cancel -> {
-                                isLongClick = false
-                            }
-                        }
-                    }
-                }
-            }
-
-            NavigationBarItem(
-                colors = NavigationBarItemDefaults.colors(indicatorColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)),
-                selected = isSelected,
-                onClick = {
-                    if (!isSearchItem && !isHomeHoldItem) {
-                        onItemClick(screen, currentIsSelected)
-                    }
-                    // Long presses are handled via InteractionSource
-                },
-                interactionSource = interactionSource,
-                icon = {
-                    Icon(
-                        painter = painterResource(id = iconRes),
-                        contentDescription = stringResource(screen.titleId),
-                        modifier = Modifier.graphicsLayer { scaleX = iconScale; scaleY = iconScale }
-                    )
-                },
-                label = if (!slimNav) {
-                    {
-                        Text(
-                            text = stringResource(screen.titleId),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                } else null
-            )
         }
     }
 }

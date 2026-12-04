@@ -83,3 +83,28 @@ fun ArtworkHeader(artwork: String?, modifier: Modifier = Modifier, content: @Com
         content()
     }
 }
+
+@Composable
+fun rememberArtworkPalette(artwork: String?): List<Color> {
+    val context = LocalContext.current
+    val fallback = remember { listOf(Color(0xFF5A223B), Color(0xFF253C58), Color(0xFF753D38), Color(0xFF181522)) }
+    var colors by remember(artwork) { mutableStateOf(fallback) }
+    LaunchedEffect(artwork) {
+        if (!artwork.isNullOrBlank()) {
+            val extracted = withContext(Dispatchers.IO) {
+                try {
+                    val bitmap = context.imageLoader.execute(ImageRequest.Builder(context).data(artwork).size(96, 96).allowHardware(false).build()).image?.toBitmap()
+                    bitmap?.let {
+                        val palette = Palette.from(it).maximumColorCount(12).generate()
+                        listOfNotNull(palette.vibrantSwatch, palette.dominantSwatch, palette.mutedSwatch, palette.darkVibrantSwatch).distinctBy { sw -> sw.rgb }.map { sw ->
+                            val c = Color(sw.rgb)
+                            Color(c.red * .74f, c.green * .74f, c.blue * .74f)
+                        }
+                    }.orEmpty()
+                } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled } catch (_: Exception) { emptyList() }
+            }
+            colors = (extracted + fallback).distinct().take(4)
+        }
+    }
+    return colors
+}

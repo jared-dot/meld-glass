@@ -17,12 +17,12 @@ data class GlassAppearance(
     val surface: Color
         get() = when {
             darkTheme && pureBlack -> Color.Black
-            darkTheme -> Color(0xFF19191D)
-            else -> Color(0xFFF8F8FA)
+            darkTheme -> Color.Black
+            else -> Color.White
         }
 
     val foreground: Color
-        get() = if (darkTheme) Color(0xFFF7F7FA) else Color(0xFF17171B)
+        get() = if (darkTheme) Color.White else Color.Black
 }
 
 val LocalGlassAppearance = staticCompositionLocalOf { GlassAppearance(darkTheme = false) }

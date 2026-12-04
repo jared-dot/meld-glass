@@ -95,33 +95,11 @@ fun SpotifyTrackSectionRow(
     onTrackLongClick: (SpotifyTrack) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    LazyHorizontalGrid(
-        state = rememberLazyGridState(),
-        rows = GridCells.Fixed(4),
-        contentPadding = WindowInsets.systemBars
-            .only(WindowInsetsSides.Horizontal)
-            .asPaddingValues(),
-        modifier = modifier
-            .fillMaxWidth()
-            .height(ListItemHeight * 4)
-    ) {
-        items(
-            items = tracks,
-            key = { "spotify_track_${it.id}" }
-        ) { track ->
-            val songItem = remember(track.id) { track.toSongItem() }
-            YouTubeListItem(
-                item = songItem,
-                isActive = false,
-                isPlaying = isPlaying,
-                isSwipeable = false,
-                modifier = Modifier
-                    .width(horizontalItemWidth)
-                    .combinedClickable(
-                        onClick = { onTrackClick(track) },
-                        onLongClick = { onTrackLongClick(track) },
-                    ),
-            )
+    LazyRow(modifier = modifier.fillMaxWidth(), contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
+        items(tracks.distinctBy { it.id }, key = { "spotify_track_${it.id}" }) { track ->
+            val song = remember(track.id) { track.toSongItem() }
+            com.metrolist.music.ui.components.glass.AppleEditorialCard(song.title, song.artists.joinToString(", ") { it.name }, song.thumbnail, width = 150.dp,
+                modifier = Modifier.combinedClickable(onClick = { onTrackClick(track) }, onLongClick = { onTrackLongClick(track) }))
         }
     }
 }
@@ -199,18 +177,7 @@ fun SpotifyAlbumSectionRow(
             key = { "spotify_album_${it.id}" }
         ) { album ->
             val albumItem = remember(album.id) { album.toAlbumItem() }
-            YouTubeGridItem(
-                item = albumItem,
-                isActive = false,
-                isPlaying = false,
-                onPlayClick = onAlbumPlay?.let { cb -> { cb(album) } },
-                modifier = Modifier
-                    .width(GridThumbnailHeight + 24.dp)
-                    .padding(horizontal = 6.dp)
-                    .combinedClickable(
-                        onClick = { onAlbumClick(album) },
-                    ),
-            )
+            com.metrolist.music.ui.components.glass.AppleEditorialCard(albumItem.title, albumItem.artists.orEmpty().joinToString(", ") { it.name }, albumItem.thumbnail, width = 165.dp, modifier = Modifier.padding(horizontal = 6.dp).combinedClickable(onClick = { onAlbumClick(album) }, onLongClick = onAlbumPlay?.let { cb -> { cb(album) } }))
         }
     }
 }
@@ -236,18 +203,7 @@ fun SpotifyPlaylistSectionRow(
             key = { "spotify_playlist_${it.id}" }
         ) { playlist ->
             val playlistItem = remember(playlist.id) { playlist.toPlaylistItem() }
-            YouTubeGridItem(
-                item = playlistItem,
-                isActive = false,
-                isPlaying = false,
-                modifier = Modifier
-                    .pointerInput(playlist.id) {
-                        detectTapGestures(
-                            onTap = { onPlaylistClick(playlist) },
-                            onLongPress = { onPlaylistLongClick?.invoke(playlist) },
-                        )
-                    },
-            )
+            com.metrolist.music.ui.components.glass.AppleEditorialCard(playlistItem.title, "Playlist", playlistItem.thumbnail, width = 165.dp, modifier = Modifier.padding(horizontal = 6.dp).combinedClickable(onClick = { onPlaylistClick(playlist) }, onLongClick = onPlaylistLongClick?.let { cb -> { cb(playlist) } }))
         }
     }
 }

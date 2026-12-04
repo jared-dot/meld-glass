@@ -71,130 +71,68 @@ fun Modifier.liquidGlass(
 ): Modifier {
     val appearance = LocalGlassAppearance.current
     val context = LocalContext.current
-    val accessibility = remember(context) {
-        context.getSystemService(AccessibilityManager::class.java)
-    }
+    val accessibility = remember(context) { context.getSystemService(AccessibilityManager::class.java) }
     val reduced = reduceEffects || accessibility?.isTouchExplorationEnabled == true
-    val effect = resolveGlassEffect(
-        role,
-        Build.VERSION.SDK_INT,
-        backdrop != null,
-        reduced,
-    )
+    val effect = resolveGlassEffect(role, Build.VERSION.SDK_INT, backdrop != null, reduced)
     val base = surfaceColor.copy(alpha = 1f)
-    val fallback = base.copy(
-        alpha = if (role == GlassRole.Background && !reduced) 0.88f else 1f,
-    )
-    val tint = base.copy(
-        alpha = if (role == GlassRole.BottomSheet) 0.72f
-        else if (appearance.darkTheme) 0.66f
-        else 0.70f,
-    )
+    val fallback = base.copy(alpha = if (role == GlassRole.Background && !reduced) 0.88f else 1f)
+    val tint = base.copy(alpha = if (role == GlassRole.BottomSheet) 0.72f else if (appearance.darkTheme) 0.66f else 0.70f)
     val elevation = when (role) {
-        GlassRole.Navigation,
-        GlassRole.MiniPlayer,
-        GlassRole.BottomSheet -> GlassTokens.ChromeElevation
+        GlassRole.Navigation, GlassRole.MiniPlayer, GlassRole.BottomSheet -> GlassTokens.ChromeElevation
         GlassRole.ActiveControl -> GlassTokens.ControlElevation
         else -> 0.dp
     }
     val border = remember(appearance.darkTheme) {
         Brush.verticalGradient(
             listOf(
-                Color.White.copy(
-                    alpha = if (appearance.darkTheme) 0.28f else 0.78f,
-                ),
-                Color.White.copy(
-                    alpha = if (appearance.darkTheme) 0.07f else 0.20f,
-                ),
-                Color.Black.copy(
-                    alpha = if (appearance.darkTheme) 0.25f else 0.09f,
-                ),
+                Color.White.copy(alpha = if (appearance.darkTheme) 0.28f else 0.78f),
+                Color.White.copy(alpha = if (appearance.darkTheme) 0.07f else 0.20f),
+                Color.Black.copy(alpha = if (appearance.darkTheme) 0.25f else 0.09f),
             ),
         )
     }
     val frame = this
-        .then(
-            if (elevation > 0.dp) {
-                Modifier.shadow(elevation, shape, clip = false)
-            } else {
-                Modifier
-            },
-        )
+        .then(if (elevation > 0.dp) Modifier.shadow(elevation, shape, clip = false) else Modifier)
         .clip(shape)
-        .then(
-            if (role == GlassRole.Background) {
-                Modifier
-            } else {
-                Modifier.border(GlassTokens.BorderWidth, border, shape)
-            },
-        )
+        .then(if (role == GlassRole.Background) Modifier else Modifier.border(GlassTokens.BorderWidth, border, shape))
 
     if (effect == GlassEffect.Fill || backdrop == null) {
         return frame.background(fallback, shape)
     }
 
     val input = remember(backdrop) {
-        HazeInput.Sources(
-            state = backdrop,
-            retention = HazeSourceRetention.ClearWhenUnavailable,
-        )
+        HazeInput.Sources(state = backdrop, retention = HazeSourceRetention.ClearWhenUnavailable)
     }
-
     // An opaque backing keeps text readable if the selected source disappears.
     val backedFrame = frame.background(base, shape)
-
     return when (effect) {
         GlassEffect.Fill -> frame.background(fallback, shape)
-
         GlassEffect.Blur -> {
             val style = remember(base, tint) {
                 HazeBlurStyle {
                     backgroundColor(base)
                     blurRadius(GlassTokens.BlurRadius)
                     noiseFactor(0f)
-                    colorEffects(
-                        listOf(HazeColorEffect.tint(tint)),
-                    )
-                    fallbackColorEffect(
-                        HazeColorEffect.tint(base),
-                    )
+                    colorEffects(listOf(HazeColorEffect.tint(tint)))
+                    fallbackColorEffect(HazeColorEffect.tint(base))
                 }
             }
-            backedFrame.hazeBlur(
-                input = input,
-                style = style,
-                performanceMode = HazePerformanceMode.Performance,
-            )
+            backedFrame.hazeBlur(input = input, style = style, performanceMode = HazePerformanceMode.Performance)
         }
-
         GlassEffect.Refraction -> {
             val style = remember(base, tint, shape, role) {
                 GlassStyle {
                     backgroundColor(base)
                     tint(tint)
                     shape(shape)
-                    optics(
-                        GlassOptics.regular.copy(
-                            refractionStrength = 0.55f,
-                            refractionDisplacement = 16.dp,
-                            refractionDetailIntensity = 0f,
-                        ),
-                    )
+                    optics(GlassOptics.regular.copy(refractionStrength = 0.55f, refractionDisplacement = 16.dp, refractionDetailIntensity = 0f))
                     specularIntensity(0.35f)
                     ambientResponse(0.12f)
-                    edgeShadow(
-                        Color.Black.copy(alpha = 0.10f),
-                    )
-                    chromaticAberrationStrength(
-                        if (role == GlassRole.BottomSheet) 0f else 0.10f,
-                    )
+                    edgeShadow(Color.Black.copy(alpha = 0.10f))
+                    chromaticAberrationStrength(if (role == GlassRole.BottomSheet) 0f else 0.10f)
                 }
             }
-            backedFrame.hazeGlass(
-                input = input,
-                style = style,
-                performanceMode = HazePerformanceMode.Balanced,
-            )
+            backedFrame.hazeGlass(input = input, style = style, performanceMode = HazePerformanceMode.Balanced)
         }
     }
 }
@@ -213,13 +151,7 @@ fun GlassSurface(
 ) {
     CompositionLocalProvider(LocalContentColor provides contentColor) {
         Box(
-            modifier = modifier.liquidGlass(
-                role,
-                backdrop,
-                shape,
-                reduceEffects,
-                surfaceColor,
-            ),
+            modifier = modifier.liquidGlass(role, backdrop, shape, reduceEffects, surfaceColor),
             contentAlignment = contentAlignment,
             content = content,
         )
@@ -255,34 +187,15 @@ fun GlassButton(
     content: @Composable BoxScope.() -> Unit,
 ) {
     val appearance = LocalGlassAppearance.current
-    val role = if (active && enabled) {
-        GlassRole.ActiveControl
-    } else {
-        GlassRole.Background
-    }
-
+    val role = if (active && enabled) GlassRole.ActiveControl else GlassRole.Background
     CompositionLocalProvider(
-        LocalContentColor provides appearance.foreground.copy(
-            alpha = if (enabled) 1f else 0.38f,
-        ),
+        LocalContentColor provides appearance.foreground.copy(alpha = if (enabled) 1f else 0.38f),
     ) {
         Box(
             modifier = modifier
-                .sizeIn(
-                    minWidth = GlassTokens.MinimumTouchTarget,
-                    minHeight = GlassTokens.MinimumTouchTarget,
-                )
-                .liquidGlass(
-                    role,
-                    backdrop,
-                    CircleShape,
-                    reduceEffects,
-                )
-                .clickable(
-                    enabled = enabled,
-                    role = Role.Button,
-                    onClick = onClick,
-                ),
+                .sizeIn(minWidth = GlassTokens.MinimumTouchTarget, minHeight = GlassTokens.MinimumTouchTarget)
+                .liquidGlass(role, backdrop, CircleShape, reduceEffects)
+                .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
             contentAlignment = Alignment.Center,
             content = content,
         )

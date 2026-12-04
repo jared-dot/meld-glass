@@ -131,6 +131,12 @@ fun AccountSettings(
 
         Spacer(Modifier.height(12.dp))
 
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+            com.metrolist.music.ui.components.glass.AppleCapsule("History", R.drawable.history, { onClose(); navController.navigate("history") }, Modifier.weight(1f))
+            com.metrolist.music.ui.components.glass.AppleCapsule("Stats", R.drawable.stats, { onClose(); navController.navigate("stats") }, Modifier.weight(1f))
+        }
+        com.metrolist.music.ui.components.glass.AppleCapsule("Listen Together", R.drawable.group_outlined, { onClose(); navController.navigate("listen_together_from_topbar") }, Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 12.dp))
+
         // Logout confirmation dialog
         if (showLogoutDialog) {
             DefaultDialog(

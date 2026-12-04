@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   foss:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
       KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -24,13 +24,23 @@ jobs:
       LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
-      - name: Install Android SDK platform
-        run: sdkmanager 'platforms;android-37'
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-37.0'
+      - name: Verify Android SDK
+        run: |
+          sdkmanager --version
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          if [ ! -e "$SDK/platforms/android-37" ]; then
+            ln -s "$SDK/platforms/android-37.0" "$SDK/platforms/android-37"
+          fi
+          test -f "$SDK/platforms/android-37/android.jar" 
       - name: Make Gradle executable
         run: chmod +x ./gradlew
       - name: Prepare signing key

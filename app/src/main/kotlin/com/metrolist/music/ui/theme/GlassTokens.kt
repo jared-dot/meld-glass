@@ -38,7 +38,7 @@ object GlassTokens {
     val ArtworkRadius = 18.dp
     val MinimumTouchTarget = 48.dp
     val BorderWidth = 1.dp
-    val ChromeElevation = 6.dp
-    val ControlElevation = 2.dp
-    val BlurRadius = 14.dp
+    val ChromeElevation = 3.dp
+    val ControlElevation = 1.dp
+    val BlurRadius = 18.dp
 }

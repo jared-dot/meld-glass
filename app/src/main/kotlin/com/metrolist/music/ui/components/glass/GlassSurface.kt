@@ -26,6 +26,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.metrolist.music.ui.theme.GlassTokens
@@ -37,6 +38,7 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.blur.HazeBlurStyle
 import dev.chrisbanes.haze.blur.HazeColorEffect
 import dev.chrisbanes.haze.blur.hazeBlur
+import dev.chrisbanes.haze.glass.OpticalSizeValue
 import dev.chrisbanes.haze.glass.GlassOptics
 import dev.chrisbanes.haze.glass.GlassStyle
 import dev.chrisbanes.haze.glass.hazeGlass
@@ -75,19 +77,25 @@ fun Modifier.liquidGlass(
     val reduced = reduceEffects || accessibility?.isTouchExplorationEnabled == true
     val effect = resolveGlassEffect(role, Build.VERSION.SDK_INT, backdrop != null, reduced)
     val base = surfaceColor.copy(alpha = 1f)
-    val fallback = base.copy(alpha = if (role == GlassRole.Background && !reduced) 0.88f else 1f)
-    val tint = base.copy(alpha = if (role == GlassRole.BottomSheet) 0.72f else if (appearance.darkTheme) 0.66f else 0.70f)
+    val fallback = base.copy(alpha = if (reduced || role == GlassRole.Background || backdrop != null) 1f else .30f)
+    val tint = base.copy(alpha = when (role) {
+        GlassRole.BottomSheet -> .76f
+        GlassRole.ActiveControl -> .20f
+        GlassRole.MiniPlayer -> .32f
+        else -> .27f
+    })
     val elevation = when (role) {
         GlassRole.Navigation, GlassRole.MiniPlayer, GlassRole.BottomSheet -> GlassTokens.ChromeElevation
         GlassRole.ActiveControl -> GlassTokens.ControlElevation
         else -> 0.dp
     }
-    val border = remember(appearance.darkTheme) {
+    val darkGlass = base.luminance() < .35f
+    val border = remember(darkGlass) {
         Brush.verticalGradient(
             listOf(
-                Color.White.copy(alpha = if (appearance.darkTheme) 0.28f else 0.78f),
-                Color.White.copy(alpha = if (appearance.darkTheme) 0.07f else 0.20f),
-                Color.Black.copy(alpha = if (appearance.darkTheme) 0.25f else 0.09f),
+                Color.White.copy(alpha = if (darkGlass) 0.46f else 0.88f),
+                Color.White.copy(alpha = if (darkGlass) 0.10f else 0.22f),
+                Color.Black.copy(alpha = if (darkGlass) 0.25f else 0.09f),
             ),
         )
     }
@@ -125,11 +133,11 @@ fun Modifier.liquidGlass(
                     backgroundColor(base)
                     tint(tint)
                     shape(shape)
-                    optics(GlassOptics.regular.copy(refractionStrength = 0.55f, refractionDisplacement = 16.dp, refractionDetailIntensity = 0f))
-                    specularIntensity(0.35f)
-                    ambientResponse(0.12f)
+                    optics(GlassOptics.clear.copy(refractionStrength = 0.48f, refractionDisplacement = 10.dp, blurRadius = OpticalSizeValue.Fixed(if (role == GlassRole.Navigation || role == GlassRole.MiniPlayer) 10.dp else 6.dp), refractionDetailIntensity = 0f))
+                    specularIntensity(0.48f)
+                    ambientResponse(0.18f)
                     edgeShadow(Color.Black.copy(alpha = 0.10f))
-                    chromaticAberrationStrength(if (role == GlassRole.BottomSheet) 0f else 0.10f)
+                    chromaticAberrationStrength(if (role == GlassRole.BottomSheet) 0f else 0.045f)
                 }
             }
             backedFrame.hazeGlass(input = input, style = style, performanceMode = HazePerformanceMode.Balanced)

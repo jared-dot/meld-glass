@@ -79,7 +79,7 @@ fun ArtworkHeader(artwork: String?, modifier: Modifier = Modifier, content: @Com
         }
     }
     Box(modifier) {
-        ArtworkMesh(colors, Modifier.matchParentSize(), animated = true, scrim = surface.copy(alpha = 0.86f))
+        ArtworkMesh(colors, Modifier.matchParentSize(), animated = false, scrim = surface.copy(alpha = if (com.metrolist.music.ui.theme.LocalGlassAppearance.current.darkTheme) .48f else .72f))
         content()
     }
 }

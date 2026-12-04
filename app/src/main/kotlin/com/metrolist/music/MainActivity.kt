@@ -4,6 +4,7 @@
  */
 
 package com.metrolist.music
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.unit.sp
 
@@ -887,7 +888,7 @@ class MainActivity : FragmentActivity() {
                             (if (useNewMiniPlayerDesign) MiniPlayerBottomSpacing else 0.dp)
                         windowsInsets
                             .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)
-                            .add(WindowInsets(top = AppBarHeight, bottom = bottom))
+                            .add(WindowInsets(top = AppBarHeight, bottom = bottom + 24.dp))
                     }
                 appBarScrollBehavior(
                     canScroll = {
@@ -1426,6 +1427,12 @@ class MainActivity : FragmentActivity() {
                                         activity = this@MainActivity,
                                         snackbarHostState = snackbarHostState,
                                     )
+                                }
+                                if (shouldShowNavigationBar || !playerBottomSheetState.isDismissed) {
+                                    val fadeHeight = bottomInset + (if (showRail) 0.dp else navPadding) + (if (playerBottomSheetState.isDismissed) 8.dp else MiniPlayerHeight + 20.dp)
+                                    Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(fadeHeight)
+                                        .graphicsLayer { alpha = (1f - playerBottomSheetState.progress * 3f).coerceIn(0f, 1f) }
+                                        .background(Brush.verticalGradient(listOf(baseBg.copy(alpha = 0f), baseBg.copy(alpha = .12f), baseBg.copy(alpha = .55f)))))
                                 }
                             }
                         }

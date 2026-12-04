@@ -4,6 +4,15 @@
  */
 
 package com.metrolist.music.ui.screens.playlist
+import com.metrolist.music.ui.components.glass.AppleCollectionSurface
+import com.metrolist.music.ui.components.glass.ApplePlaylistArtwork
+import com.metrolist.music.ui.components.glass.AppleCapsule
+import com.metrolist.music.ui.components.glass.AppleIcon
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.sp
+import androidx.compose.material3.TopAppBarDefaults
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -181,6 +190,8 @@ fun SpotifyLikedSongsScreen(
         query = TextFieldValue()
     }
 
+    val coverArt = tracks.firstOrNull()?.let { SpotifyMapper.getTrackThumbnail(it) }
+    AppleCollectionSurface(coverArt) {
     PullToRefreshBox(
         state = pullRefreshState,
         isRefreshing = isRefreshing,
@@ -200,46 +211,22 @@ fun SpotifyLikedSongsScreen(
             state = lazyListState,
             contentPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues(),
         ) {
-            // Header
             item(key = "header") {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.spotify_liked_songs),
-                        style = MaterialTheme.typography.headlineSmall,
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = pluralStringResource(R.plurals.n_song, total, total),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-
+                Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    val title = stringResource(R.string.spotify_liked_songs)
+                    ApplePlaylistArtwork(coverArt, title)
+                    Spacer(Modifier.height(18.dp))
+                    Text(title, fontSize = 28.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                    Text(pluralStringResource(R.plurals.n_song, total, total), color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (!isLoading && tracks.isNotEmpty()) {
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Row {
-                            androidx.compose.material3.Button(
-                                onClick = {
-                                    playerConnection.playQueue(
-                                        SpotifyLikedSongsQueue(
-                                            startIndex = 0,
-                                            mapper = viewModel.mapper,
-                                            tracks = sortedTracks,
-                                        )
-                                    )
-                                },
-                            ) {
-                                Icon(
-                                    painterResource(R.drawable.play),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(20.dp),
-                                )
-                                Spacer(modifier = Modifier.size(8.dp))
-                                Text(stringResource(R.string.play))
-                            }
+                        Spacer(Modifier.height(18.dp))
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            AppleCapsule(stringResource(R.string.play), R.drawable.play, {
+                                playerConnection.playQueue(SpotifyLikedSongsQueue(startIndex = 0, mapper = viewModel.mapper, tracks = sortedTracks))
+                            }, Modifier.weight(1f))
+                            AppleCapsule(stringResource(R.string.shuffle), R.drawable.shuffle, {
+                                playerConnection.playQueue(SpotifyLikedSongsQueue(startIndex = 0, mapper = viewModel.mapper, tracks = sortedTracks.shuffled()))
+                            }, Modifier.weight(1f))
                         }
                     }
                 }
@@ -295,11 +282,7 @@ fun SpotifyLikedSongsScreen(
                             color = MaterialTheme.colorScheme.error,
                         )
                         Spacer(modifier = Modifier.height(12.dp))
-                        androidx.compose.material3.OutlinedButton(
-                            onClick = { viewModel.retry() },
-                        ) {
-                            Text(stringResource(R.string.retry_button))
-                        }
+                        AppleCapsule(stringResource(R.string.retry_button), R.drawable.replay, { viewModel.retry() }, Modifier.fillMaxWidth())
                     }
                 }
             }
@@ -332,10 +315,7 @@ fun SpotifyLikedSongsScreen(
                 val isActive = currentSpotifyId != null && currentSpotifyId == track.id
                 ListItem(
                     title = track.name,
-                    subtitle = joinByBullet(
-                        track.artists.joinToString { it.name },
-                        makeTimeString((track.durationMs).toLong()),
-                    ),
+                    subtitle = track.artists.joinToString { it.name },
                     isActive = isActive,
                     thumbnailContent = {
                         ItemThumbnail(
@@ -346,6 +326,7 @@ fun SpotifyLikedSongsScreen(
                             modifier = Modifier.size(ListThumbnailSize),
                         )
                     },
+                    trailingContent = { AppleIcon(R.drawable.more_horiz, "Track options", { menuState.show { SpotifyTrackMenu(track = track, mapper = mapper, onDismiss = menuState::dismiss, navController = navController) } }) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .combinedClickable(
@@ -383,6 +364,7 @@ fun SpotifyLikedSongsScreen(
         )
 
         TopAppBar(
+            colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent, scrolledContainerColor = MaterialTheme.colorScheme.surface),
             title = {
                 if (isSearching) {
                     TextField(
@@ -503,5 +485,6 @@ fun SpotifyLikedSongsScreen(
                 }
             },
         )
+    }
     }
 }

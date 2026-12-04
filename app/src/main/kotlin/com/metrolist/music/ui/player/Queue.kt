@@ -260,7 +260,7 @@ fun Queue(
         state = state,
         modifier = modifier,
         background = {
-            Box(Modifier.fillMaxSize().background(Color.Unspecified))
+            Box(Modifier.fillMaxSize().background(background))
         },
         collapsedContent = {
             if (useNewPlayerDesign) {
@@ -1037,9 +1037,7 @@ fun Queue(
                         if (pureBlack) {
                             Color.Black
                         } else {
-                            MaterialTheme.colorScheme
-                                .secondaryContainer
-                                .copy(alpha = 0.90f)
+                            background
                         },
                     ).windowInsetsPadding(
                         WindowInsets.systemBars
@@ -1183,9 +1181,7 @@ fun Queue(
                         if (pureBlack) {
                             Color.Black
                         } else {
-                            MaterialTheme.colorScheme
-                                .secondaryContainer
-                                .copy(alpha = 0.90f)
+                            background
                         },
                     ).fillMaxWidth()
                     .height(

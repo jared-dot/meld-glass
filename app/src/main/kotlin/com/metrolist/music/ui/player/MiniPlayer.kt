@@ -163,7 +163,10 @@ fun MiniPlayer(
         verticalAlignment = Alignment.CenterVertically) {
         AsyncImage(model = metadata?.thumbnailUrl, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(40.dp).clip(RoundedCornerShape(8.dp)))
         Spacer(Modifier.width(10.dp))
-        Text(metadata?.title.orEmpty(), modifier = Modifier.weight(1f).basicMarquee(), fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Column(Modifier.weight(1f)) {
+            Text(metadata?.title.orEmpty(), modifier = Modifier.basicMarquee(), fontWeight = FontWeight.SemiBold, fontSize = 15.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(metadata?.artists?.joinToString(", ") { it.name }.orEmpty(), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
         AppleIcon(if (guest) { if (muted) R.drawable.volume_off else R.drawable.volume_up } else if (playing) R.drawable.pause else R.drawable.play, if (guest) "Mute or unmute" else if (playing) "Pause" else "Play", { if (guest) connection.toggleMute() else connection.togglePlayPause() }, iconSize = 23.dp)
         AppleIcon(R.drawable.skip_next, "Next", connection::seekToNext, enabled = canNext && !guest, iconSize = 23.dp)
     }

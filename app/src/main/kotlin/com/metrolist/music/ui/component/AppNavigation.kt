@@ -4,6 +4,16 @@
  */
 
 package com.metrolist.music.ui.component
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.foundation.ExperimentalFoundationApi
 import com.metrolist.music.ui.components.glass.AppleRed
 import androidx.compose.foundation.background
@@ -169,18 +179,32 @@ fun AppNavigationBar(
     onSearchLongClick: (() -> Unit)? = null,
     onHomeLongHold: (() -> Unit)? = null,
 ) {
-    Row(modifier.windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
-        .padding(horizontal = 12.dp, vertical = 4.dp).height(64.dp)
-        .liquidGlass(GlassRole.Navigation, if (backdropEnabled) LocalGlassBackdrop.current else null, surfaceColor = MaterialTheme.colorScheme.surface)
-        .padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        navigationItems.forEach { screen ->
-            val selected = isRouteSelected(currentRoute, screen.route, navigationItems)
-            val tint = if (selected) AppleRed else MaterialTheme.colorScheme.onSurface
-            Column(Modifier.weight(1f).fillMaxHeight().clip(CircleShape).background(if (selected) tint.copy(alpha = .08f) else Color.Transparent)
-                .combinedClickable(onClick = { onItemClick(screen, selected) }, onLongClick = when (screen) { Screens.Search -> onSearchLongClick; Screens.Home -> onHomeLongHold; else -> null }),
-                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
-                Icon(painterResource(if (selected) screen.iconIdActive else screen.iconIdInactive), stringResource(screen.titleId), Modifier.size(23.dp), tint = tint)
-                Text(stringResource(screen.titleId), fontSize = 11.sp, color = tint, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    if (navigationItems.isEmpty()) return
+    val backdrop = if (backdropEnabled) LocalGlassBackdrop.current else null
+    val selectedIndex = navigationItems.indexOfFirst { isRouteSelected(currentRoute, it.route, navigationItems) }
+    BoxWithConstraints(modifier.windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
+        .padding(horizontal = 12.dp, vertical = 4.dp).fillMaxWidth().height(64.dp)
+        .liquidGlass(GlassRole.Navigation, backdrop, surfaceColor = MaterialTheme.colorScheme.surface)
+        .padding(horizontal = 5.dp, vertical = 4.dp).selectableGroup()) {
+        val tabWidth = maxWidth / navigationItems.size.toFloat()
+        val offset by animateDpAsState(tabWidth * selectedIndex.coerceAtLeast(0).toFloat(), spring(dampingRatio = .78f, stiffness = 380f), label = "slidingGlassLens")
+        val lensAlpha by animateFloatAsState(if (selectedIndex < 0) 0f else 1f, spring(), label = "lensVisibility")
+        if (lensAlpha > 0f) {
+            Box(Modifier.offset(x = offset).width(tabWidth).fillMaxHeight().graphicsLayer { alpha = lensAlpha }
+                .liquidGlass(GlassRole.ActiveControl, backdrop, CircleShape, surfaceColor = MaterialTheme.colorScheme.surface)
+                .background(MaterialTheme.colorScheme.onSurface.copy(alpha = .065f), CircleShape))
+        }
+        Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+            navigationItems.forEachIndexed { index, screen ->
+                val selected = index == selectedIndex
+                val tint = if (selected) AppleRed else MaterialTheme.colorScheme.onSurface.copy(alpha = .78f)
+                val scale by animateFloatAsState(if (selected) 1.10f else 1f, spring(dampingRatio = .72f), label = "tabMagnification")
+                Column(Modifier.weight(1f).fillMaxHeight().clip(CircleShape).semantics { this.selected = selected }
+                    .combinedClickable(onClick = { onItemClick(screen, selected) }, onLongClick = when (screen) { Screens.Search -> onSearchLongClick; Screens.Home -> onHomeLongHold; else -> null }),
+                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                    Icon(painterResource(if (selected) screen.iconIdActive else screen.iconIdInactive), stringResource(screen.titleId), Modifier.size(24.dp).graphicsLayer { scaleX = scale; scaleY = scale }, tint = tint)
+                    Text(stringResource(screen.titleId), fontSize = 11.sp, color = tint, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
         }
     }

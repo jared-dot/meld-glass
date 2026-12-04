@@ -37,16 +37,16 @@ fun MetrolistTheme(
 ) {
     val red = Color(0xFFFA243C)
     val colorScheme = if (darkTheme) androidx.compose.material3.darkColorScheme(
-        primary = red, onPrimary = Color.White, secondary = Color(0xFFFF2D55), tertiary = red,
+        primary = red, onPrimary = Color.White, secondary = Color(0xFFB3B3B8), tertiary = red,
         background = Color.Black, surface = Color.Black, onBackground = Color.White, onSurface = Color.White,
         surfaceVariant = Color(0xFF242426), onSurfaceVariant = Color(0xFFB3B3B8),
         surfaceContainer = Color(0xFF19191B), surfaceContainerHigh = Color(0xFF29292B),
         primaryContainer = Color(0xFF3E1820), onPrimaryContainer = Color.White,
         secondaryContainer = Color(0xFF29292B), onSecondaryContainer = Color.White,
-        tertiaryContainer = Color(0xFF3E1820), onTertiaryContainer = Color.White, onSecondary = Color.White, onTertiary = Color.White,
+        tertiaryContainer = Color(0xFF3E1820), onTertiaryContainer = Color.White, onSecondary = Color.Black, onTertiary = Color.White,
         outline = Color(0xFF55555A), error = red,
     ) else androidx.compose.material3.lightColorScheme(
-        primary = red, onPrimary = Color.White, secondary = red, tertiary = red,
+        primary = red, onPrimary = Color.White, secondary = Color(0xFF646469), tertiary = red,
         background = Color.White, surface = Color.White, onBackground = Color.Black, onSurface = Color.Black,
         surfaceVariant = Color(0xFFF2F2F7), onSurfaceVariant = Color(0xFF646469),
         surfaceContainer = Color(0xFFF7F7F9), surfaceContainerHigh = Color(0xFFEDEDF0),

@@ -4,6 +4,9 @@
  */
 
 package com.metrolist.music.ui.screens.album
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.ui.graphics.Color
+import com.metrolist.music.ui.components.glass.AppleCollectionSurface
 import com.metrolist.music.ui.components.glass.AppleIcon
 import com.metrolist.music.ui.components.glass.AppleCapsule
 import com.metrolist.music.ui.components.glass.AppleRed
@@ -102,7 +105,7 @@ fun SpotifyAlbumScreen(
 
     val lazyListState = rememberLazyListState()
 
-    Box(modifier = Modifier.fillMaxSize()) {
+    AppleCollectionSurface(album?.images?.firstOrNull()?.url) {
         LazyColumn(
             state = lazyListState,
             contentPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues(),
@@ -246,6 +249,7 @@ fun SpotifyAlbumScreen(
         }
 
         TopAppBar(
+            colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent, scrolledContainerColor = MaterialTheme.colorScheme.surface),
             title = { Text(album?.name ?: stringResource(R.string.albums)) },
             navigationIcon = {
                 IconButton(

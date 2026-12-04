@@ -4,6 +4,15 @@
  */
 
 package com.metrolist.music.ui.screens.playlist
+import androidx.compose.material3.TopAppBarDefaults
+import com.metrolist.music.ui.components.glass.AppleCollectionSurface
+import com.metrolist.music.ui.components.glass.AppleCapsule
+import com.metrolist.music.ui.components.glass.ApplePlaylistArtwork
+import com.metrolist.music.ui.components.glass.AppleIcon
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.Arrangement
 
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
@@ -257,6 +266,8 @@ fun SpotifyPlaylistScreen(
         query = TextFieldValue()
     }
 
+    val coverArt = playlist?.let { SpotifyMapper.getPlaylistThumbnail(it) } ?: tracks.firstOrNull()?.let { SpotifyMapper.getTrackThumbnail(it) }
+    AppleCollectionSurface(coverArt) {
     PullToRefreshBox(
         state = pullRefreshState,
         isRefreshing = isRefreshing,
@@ -276,56 +287,22 @@ fun SpotifyPlaylistScreen(
             state = lazyListState,
             contentPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues(),
         ) {
-            // Playlist header
             item(key = "header") {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                ) {
-                    Text(
-                        text = playlist?.name ?: "",
-                        style = MaterialTheme.typography.headlineSmall,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = playlist?.owner?.displayName ?: "",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = pluralStringResource(R.plurals.n_song, tracks.size, tracks.size),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-
+                Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    ApplePlaylistArtwork(coverArt, playlist?.name.orEmpty())
+                    Spacer(Modifier.height(18.dp))
+                    Text(playlist?.name.orEmpty(), fontSize = 28.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    Text(playlist?.owner?.displayName.orEmpty(), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 16.sp)
+                    Text(pluralStringResource(R.plurals.n_song, tracks.size, tracks.size), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
                     if (!isLoading && tracks.isNotEmpty()) {
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Row {
-                            // Play all button
-                            androidx.compose.material3.Button(
-                                onClick = {
-                    playerConnection.playQueue(
-                        SpotifyPlaylistQueue(
-                            playlistId = viewModel.playlistId,
-                            initialTracks = sortedItems.mapNotNull { it.track },
-                            startIndex = 0,
-                            mapper = viewModel.mapper,
-                        )
-                    )
-                                },
-                            ) {
-                                Icon(
-                                    painterResource(R.drawable.play),
-                                    contentDescription = null,
-                                    modifier = Modifier.size(20.dp),
-                                )
-                                Spacer(modifier = Modifier.size(8.dp))
-                                Text(stringResource(R.string.play))
-                            }
+                        Spacer(Modifier.height(18.dp))
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            AppleCapsule(stringResource(R.string.play), R.drawable.play, {
+                                playerConnection.playQueue(SpotifyPlaylistQueue(playlistId = viewModel.playlistId, initialTracks = sortedItems.mapNotNull { it.track }, startIndex = 0, mapper = viewModel.mapper))
+                            }, Modifier.weight(1f))
+                            AppleCapsule(stringResource(R.string.shuffle), R.drawable.shuffle, {
+                                playerConnection.playQueue(SpotifyPlaylistQueue(playlistId = viewModel.playlistId, initialTracks = sortedItems.mapNotNull { it.track }.shuffled(), startIndex = 0, mapper = viewModel.mapper))
+                            }, Modifier.weight(1f))
                         }
                     }
                 }
@@ -393,11 +370,7 @@ fun SpotifyPlaylistScreen(
                             color = MaterialTheme.colorScheme.error,
                         )
                         Spacer(modifier = Modifier.height(12.dp))
-                        androidx.compose.material3.OutlinedButton(
-                            onClick = { viewModel.retry() },
-                        ) {
-                            Text(stringResource(R.string.retry_button))
-                        }
+                        AppleCapsule(stringResource(R.string.retry_button), R.drawable.replay, { viewModel.retry() }, Modifier.fillMaxWidth())
                     }
                 }
             }
@@ -472,10 +445,7 @@ fun SpotifyPlaylistScreen(
                     val content: @Composable () -> Unit = {
                         ListItem(
                             title = track.name,
-                            subtitle = joinByBullet(
-                                track.artists.joinToString { it.name },
-                                makeTimeString((track.durationMs).toLong()),
-                            ),
+                            subtitle = track.artists.joinToString { it.name },
                             isActive = isActive,
                             thumbnailContent = {
                                 ItemThumbnail(
@@ -487,6 +457,24 @@ fun SpotifyPlaylistScreen(
                                 )
                             },
                             trailingContent = {
+                                AppleIcon(R.drawable.more_horiz, "Track options", {
+                                        menuState.show {
+                                            SpotifyTrackMenu(
+                                                track = track,
+                                                mapper = mapper,
+                                                onDismiss = menuState::dismiss,
+                                                navController = navController,
+                                                onRemoveFromPlaylist = {
+                                                    viewModel.removeTrack(track)
+                                                    Toast.makeText(
+                                                        context,
+                                                        context.getString(R.string.spotify_track_removed),
+                                                        Toast.LENGTH_SHORT,
+                                                    ).show()
+                                                },
+                                            )
+                                        }
+                                    })
                                 if (reorderEnabled) {
                                     com.metrolist.music.ui.component.IconButton(
                                         onClick = { },
@@ -561,6 +549,7 @@ fun SpotifyPlaylistScreen(
         )
 
         TopAppBar(
+            colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent, scrolledContainerColor = MaterialTheme.colorScheme.surface),
             title = {
                 if (isSearching) {
                     TextField(
@@ -700,6 +689,8 @@ fun SpotifyPlaylistScreen(
             hostState = snackbarHostState,
             modifier = Modifier.align(Alignment.BottomCenter),
         )
+    }
+
     }
 
     if (showRenameDialog) {

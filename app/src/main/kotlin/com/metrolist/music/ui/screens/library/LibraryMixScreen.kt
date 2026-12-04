@@ -664,10 +664,10 @@ fun LibraryMixScreen(
                                         name = spotifyPlaylist.name,
                                         thumbnailUrl = thumbnailUrl,
                                     ),
-                                    songCount = 0,
+                                    songCount = spotifyPlaylist.tracks?.total ?: 0,
                                     songThumbnails = listOfNotNull(thumbnailUrl),
                                 ),
-                                autoPlaylist = true,
+                                autoPlaylist = false,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .combinedClickable(
@@ -1129,11 +1129,11 @@ fun LibraryMixScreen(
                                         name = spotifyPlaylist.name,
                                         thumbnailUrl = thumbnailUrl,
                                     ),
-                                    songCount = 0,
+                                    songCount = spotifyPlaylist.tracks?.total ?: 0,
                                     songThumbnails = listOfNotNull(thumbnailUrl),
                                 ),
                                 fillMaxWidth = true,
-                                autoPlaylist = true,
+                                autoPlaylist = false,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .combinedClickable(

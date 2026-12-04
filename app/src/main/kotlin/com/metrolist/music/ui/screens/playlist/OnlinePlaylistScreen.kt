@@ -4,6 +4,10 @@
  */
 
 package com.metrolist.music.ui.screens.playlist
+import androidx.compose.material3.TopAppBarDefaults
+import com.metrolist.music.ui.components.glass.AppleCollectionSurface
+import com.metrolist.music.ui.components.glass.AppleCapsule
+import com.metrolist.music.ui.components.glass.AppleIcon
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -191,7 +195,7 @@ fun OnlinePlaylistScreen(
         BackHandler(onBack = onExitSelectionMode)
     }
 
-    Box(Modifier.fillMaxSize()) {
+    AppleCollectionSurface(playlist?.thumbnail) {
         LazyColumn(
             state = lazyListState,
             contentPadding = LocalPlayerAwareWindowInsets.current.union(WindowInsets.ime).asPaddingValues(),
@@ -342,6 +346,7 @@ fun OnlinePlaylistScreen(
         }
 
         TopAppBar(
+            colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent, scrolledContainerColor = MaterialTheme.colorScheme.surface),
             title = {
                 if (inSelectMode) {
                     Text(
@@ -491,13 +496,13 @@ private fun OnlinePlaylistHeader(
         Surface(
             modifier =
                 Modifier
-                    .size(240.dp)
+                    .size(220.dp)
                     .shadow(
                         elevation = 24.dp,
-                        shape = RoundedCornerShape(3.dp),
+                        shape = RoundedCornerShape(16.dp),
                         spotColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.3f),
                     ),
-            shape = RoundedCornerShape(3.dp),
+            shape = RoundedCornerShape(16.dp),
         ) {
             AsyncImage(
                 model = ImageRequest.Builder(LocalContext.current).data(playlist.thumbnail?.resize(1080, 1080)).build(),
@@ -594,6 +599,23 @@ private fun OnlinePlaylistHeader(
 
         Spacer(modifier = Modifier.height(24.dp))
 
+        Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            AppleCapsule(stringResource(R.string.play), R.drawable.play, {
+                    if (!isListenTogetherGuest && songs.isNotEmpty()) {
+                        playerConnection.playQueue(
+                            YouTubePlaylistQueue(
+                                playlistId = playlist.id,
+                                playlistTitle = playlist.title,
+                                initialSongs = songs,
+                                initialContinuation = continuation,
+                            ),
+                        )
+                    }
+                }, Modifier.weight(1f), enabled = songs.isNotEmpty())
+            AppleCapsule(stringResource(R.string.shuffle), R.drawable.shuffle, { if (!isListenTogetherGuest && songs.isNotEmpty()) playerConnection.playQueue(YouTubePlaylistQueue(playlistId = playlist.id, playlistTitle = playlist.title, initialSongs = songs.shuffled(), initialContinuation = continuation)) }, Modifier.weight(1f), enabled = songs.isNotEmpty())
+
+        }
+        Spacer(Modifier.height(10.dp))
         Row(
             modifier =
                 Modifier
@@ -661,37 +683,6 @@ private fun OnlinePlaylistHeader(
                                 MaterialTheme.colorScheme.onSurfaceVariant
                             },
                         modifier = Modifier.size(24.dp),
-                    )
-                }
-            }
-
-            // Play Button - Larger primary circular button
-            Surface(
-                onClick = {
-                    if (!isListenTogetherGuest && songs.isNotEmpty()) {
-                        playerConnection.playQueue(
-                            YouTubePlaylistQueue(
-                                playlistId = playlist.id,
-                                playlistTitle = playlist.title,
-                                initialSongs = songs,
-                                initialContinuation = continuation,
-                            ),
-                        )
-                    }
-                },
-                color = MaterialTheme.colorScheme.primary,
-                shape = CircleShape,
-                modifier = Modifier.size(72.dp),
-            ) {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier.fillMaxSize(),
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.play),
-                        contentDescription = stringResource(R.string.play),
-                        tint = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier.size(32.dp),
                     )
                 }
             }

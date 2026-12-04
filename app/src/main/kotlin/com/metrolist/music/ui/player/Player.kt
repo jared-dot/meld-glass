@@ -4,6 +4,16 @@
  */
 
 package com.metrolist.music.ui.player
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.LocalContentColor
+import com.metrolist.music.ui.theme.LocalGlassAppearance
+import com.metrolist.music.ui.theme.MetrolistTheme
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.window.Dialog
+import com.metrolist.music.ui.components.glass.liquidGlass
+import com.metrolist.music.ui.components.glass.GlassRole
 import androidx.compose.runtime.snapshotFlow
 import com.metrolist.music.ui.components.glass.AppleIcon
 import com.metrolist.music.ui.components.glass.liquidGlassSource
@@ -252,6 +262,7 @@ fun BottomSheetPlayer(
     var seek by remember(metadata?.id) { mutableStateOf<Long?>(null) }
     var lyrics by rememberSaveable { mutableStateOf(false) }
     var queueVisible by rememberSaveable { mutableStateOf(false) }
+    var outputVisible by rememberSaveable { mutableStateOf(false) }
     val volume by connection.service.playerVolume.collectAsStateWithLifecycle()
     val automix by connection.service.automixItems.collectAsStateWithLifecycle()
     val similarContentEnabled by rememberPreference(SimilarContent, true)
@@ -280,17 +291,19 @@ fun BottomSheetPlayer(
     }
     BackHandler(state.isExpanded) { if (queueVisible) { queueVisible = false; queueState.collapseSoft() } else if (lyrics) lyrics = false else state.collapseSoft() }
     val keepScreenOn by rememberPreference(KeepScreenOn, false)
-    val darkTheme = isSystemInDarkTheme()
-    DisposableEffect(state.isExpanded, effectivePlaying, keepScreenOn) {
+    val darkTheme = LocalGlassAppearance.current.darkTheme
+    DisposableEffect(state.isExpanded, effectivePlaying, keepScreenOn, darkTheme) {
         val window = (context as? android.app.Activity)?.window
-        if (state.isExpanded && window != null) {
+        val wasExpanded = state.isExpanded
+        if (wasExpanded && window != null) {
             WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = false
             if (effectivePlaying && keepScreenOn) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
-        onDispose { if (window != null) { window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = !darkTheme } }
+        onDispose { if (window != null && wasExpanded) { window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = !darkTheme } }
     }
     val backdrop = remember { dev.chrisbanes.haze.HazeState() }
     val colors = rememberArtworkPalette(metadata?.thumbnailUrl)
+    val trackGlass = lerp(colors.first(), Color.Black, .32f)
     val artworkScale by animateFloatAsState(if (effectivePlaying) 1f else .88f, spring(), label = "artworkScale")
     BottomSheet(state = state, modifier = modifier, background = {
         Box(Modifier.fillMaxSize().liquidGlassSource(backdrop)) {
@@ -311,42 +324,51 @@ fun BottomSheetPlayer(
                                 Text(song.artists.joinToString(", ") { it.name }, color = Color.White.copy(alpha = .72f), fontSize = 18.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.clickable { song.artists.firstOrNull()?.id?.let { state.collapseSoft(); navController.navigate("artist/$it") } })
                             }
-                            AppleIcon(if (currentSong?.song?.liked == true) R.drawable.favorite else R.drawable.favorite_border, "Favorite", connection::toggleLike, tint = Color.White, glass = true, backdrop = backdrop)
+                            AppleIcon(if (currentSong?.song?.liked == true) R.drawable.favorite else R.drawable.favorite_border, "Favorite", connection::toggleLike, tint = Color.White, glass = true, backdrop = backdrop, glassTint = trackGlass)
                             Spacer(Modifier.width(7.dp))
-                            PlayerMoreMenuButton(song, state, Color.White.copy(alpha = .16f), Color.White, backdrop)
+                            PlayerMoreMenuButton(song, state, trackGlass, Color.White, backdrop)
                         }
-                        Spacer(Modifier.height(16.dp))
+                        Spacer(Modifier.height(12.dp))
                         val displayed = seek ?: position
                         AppleSlider(value = if (duration > 0) displayed.toFloat() / duration else 0f, enabled = !guest && duration > 0, onChange = { seek = (it * duration).toLong() }, onFinish = { seek?.let { connection.seekTo(it); position = it }; seek = null }, modifier = Modifier.fillMaxWidth())
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(makeTimeString(displayed), color = Color.White.copy(alpha = .65f), fontSize = 12.sp, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
                             Text("-" + makeTimeString((duration - displayed).coerceAtLeast(0)), color = Color.White.copy(alpha = .65f), fontSize = 12.sp, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
                         }
-                        Row(Modifier.fillMaxWidth().height(86.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                        Row(Modifier.fillMaxWidth().height(80.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
                             AppleIcon(R.drawable.skip_previous, "Previous", connection::seekToPrevious, modifier = Modifier.size(62.dp), tint = Color.White, iconSize = 42.dp, enabled = canPrev && !guest)
-                            AppleIcon(if (guest) { if (muted) R.drawable.volume_off else R.drawable.volume_up } else if (effectivePlaying) R.drawable.pause else R.drawable.play, if (guest) "Mute or unmute" else if (effectivePlaying) "Pause" else "Play", { if (guest) connection.toggleMute() else connection.togglePlayPause() }, modifier = Modifier.size(80.dp), tint = Color.White, iconSize = 58.dp)
+                            val transportInteraction = remember { MutableInteractionSource() }
+                            val transportPressed by transportInteraction.collectIsPressedAsState()
+                            val transportScale by animateFloatAsState(if (transportPressed) .86f else 1f, spring(dampingRatio = .58f), label = "transportPress")
+                            val transportIcon = if (guest) { if (muted) R.drawable.volume_off else R.drawable.volume_up } else if (effectivePlaying) R.drawable.pause else R.drawable.play
+                            Box(Modifier.size(80.dp).graphicsLayer { scaleX = transportScale; scaleY = transportScale }
+                                .clip(CircleShape).clickable(interactionSource = transportInteraction, indication = null, role = androidx.compose.ui.semantics.Role.Button) { if (guest) connection.toggleMute() else connection.togglePlayPause() }, contentAlignment = Alignment.Center) {
+                                AnimatedContent(targetState = transportIcon, transitionSpec = {
+                                    (fadeIn(tween(150)) + scaleIn(initialScale = .76f, animationSpec = spring(dampingRatio = .68f))) togetherWith (fadeOut(tween(100)) + scaleOut(targetScale = .82f, animationSpec = tween(100)))
+                                }, label = "playPauseMorph") { icon ->
+                                    Icon(painterResource(icon), if (guest) "Mute or unmute" else if (icon == R.drawable.pause) "Pause" else "Play", Modifier.size(64.dp), tint = Color.White)
+                                }
+                            }
                             AppleIcon(R.drawable.skip_next, "Next", connection::seekToNext, modifier = Modifier.size(62.dp), tint = Color.White, iconSize = 42.dp, enabled = canNext && !guest)
                         }
-                        Row(Modifier.fillMaxWidth().height(42.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(Modifier.fillMaxWidth().height(44.dp), verticalAlignment = Alignment.CenterVertically) {
                             Icon(painterResource(R.drawable.volume_down), "Volume", Modifier.size(18.dp), tint = Color.White.copy(alpha = .65f))
                             AppleSlider(if (casting) castVolume else volume, true, { if (casting) castHandler?.setVolume(it) else connection.service.playerVolume.value = it }, {}, Modifier.weight(1f).padding(horizontal = 12.dp))
                             Icon(painterResource(R.drawable.volume_up), null, Modifier.size(20.dp), tint = Color.White.copy(alpha = .65f))
                         }
-                        Row(Modifier.fillMaxWidth().height(52.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
-                            AppleIcon(R.drawable.lyrics, "Lyrics", { lyrics = !lyrics }, tint = Color.White, glass = lyrics, backdrop = backdrop)
-                            AppleIcon(R.drawable.cast, "Audio output", {
-                                val opened = if (android.os.Build.VERSION.SDK_INT >= 34) runCatching { android.media.MediaRouter2.getInstance(context).showSystemOutputSwitcher() }.getOrDefault(false) else false
-                                if (!opened) runCatching { context.startActivity(Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS)) }
-                            }, tint = Color.White)
-                            AppleIcon(R.drawable.queue_music, "Queue", { queueVisible = !queueVisible; if (!queueVisible) queueState.collapseSoft() }, tint = Color.White, glass = queueVisible, backdrop = backdrop)
+                        Row(Modifier.fillMaxWidth().height(54.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalAlignment = Alignment.CenterVertically) {
+                            AppleIcon(R.drawable.lyrics, "Lyrics", { lyrics = !lyrics }, tint = Color.White, glass = lyrics, backdrop = backdrop, glassTint = trackGlass)
+                            AppleIcon(R.drawable.cast, "Audio output", { outputVisible = true }, tint = Color.White, glass = outputVisible, backdrop = backdrop, glassTint = trackGlass)
+                            AppleIcon(R.drawable.queue_music, "Queue", { queueVisible = !queueVisible; if (!queueVisible) queueState.collapseSoft() }, tint = Color.White, glass = queueVisible, backdrop = backdrop, glassTint = trackGlass)
                         }
                     }
                 }
                 val artwork: @Composable () -> Unit = {
-                    if (lyrics) InlineLyricsView(song, true, { seek ?: position })
-                    else Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    if (lyrics) MetrolistTheme(darkTheme = true) { CompositionLocalProvider(LocalContentColor provides Color.White) { InlineLyricsView(song, true, { seek ?: position }) } }
+                    else BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        val artworkSize = minOf(maxWidth, maxHeight)
                         AsyncImage(model = song.thumbnailUrl, contentDescription = song.title, contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxWidth().aspectRatio(1f).graphicsLayer { scaleX = artworkScale; scaleY = artworkScale }.shadow(26.dp, RoundedCornerShape(20.dp)).clip(RoundedCornerShape(20.dp)))
+                            modifier = Modifier.size(artworkSize).graphicsLayer { scaleX = artworkScale; scaleY = artworkScale }.shadow(26.dp, RoundedCornerShape(20.dp)).clip(RoundedCornerShape(20.dp)))
                     }
                 }
                 Column(Modifier.fillMaxSize().padding(horizontal = 26.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -363,7 +385,39 @@ fun BottomSheetPlayer(
                 }
             }
         }
-        if (queueVisible) Queue(state = queueState, playerBottomSheetState = state, background = Color(0xFF171719), onBackgroundColor = Color.White, TextBackgroundColor = Color.White, textButtonColor = Color.White, iconButtonColor = Color.Black, pureBlack = pureBlack, showInlineLyrics = lyrics, playerBackground = PlayerBackgroundStyle.GRADIENT, onToggleLyrics = { lyrics = !lyrics; queueVisible = false })
+        if (queueVisible) MetrolistTheme(darkTheme = true, pureBlack = pureBlack) {
+            CompositionLocalProvider(LocalContentColor provides Color.White) {
+                Queue(state = queueState, playerBottomSheetState = state, background = lerp(trackGlass, Color.Black, .45f), onBackgroundColor = Color.White, TextBackgroundColor = Color.White, textButtonColor = Color.White, iconButtonColor = Color.Black, pureBlack = pureBlack, showInlineLyrics = lyrics, playerBackground = PlayerBackgroundStyle.GRADIENT, onToggleLyrics = { lyrics = !lyrics; queueVisible = false })
+            }
+        }
+        if (outputVisible) {
+            MetrolistTheme(darkTheme = true) {
+                Dialog(onDismissRequest = { outputVisible = false }) {
+                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(lerp(trackGlass, Color.Black, .35f)).padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("Audio output", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                        Spacer(Modifier.height(14.dp))
+                        Text(if (casting) "Cast session" else "Playback device", color = Color.White.copy(alpha = .76f))
+                        Spacer(Modifier.height(8.dp))
+                        Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(painterResource(R.drawable.volume_down), null, tint = Color.White)
+                            AppleSlider(if (casting) castVolume else volume, true, { if (casting) castHandler?.setVolume(it) else connection.service.playerVolume.value = it }, {}, Modifier.weight(1f).padding(horizontal = 10.dp))
+                            Icon(painterResource(R.drawable.volume_up), null, tint = Color.White)
+                        }
+                        Spacer(Modifier.height(12.dp))
+                        Row(Modifier.fillMaxWidth().liquidGlass(GlassRole.ActiveControl, shape = CircleShape, surfaceColor = trackGlass).clickable {
+                            outputVisible = false
+                            val opened = if (android.os.Build.VERSION.SDK_INT >= 34) runCatching { android.media.MediaRouter2.getInstance(context).showSystemOutputSwitcher() }.getOrDefault(false) else false
+                            if (!opened) runCatching { context.startActivity(Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS)) }
+                        }.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Icon(painterResource(R.drawable.cast), null, tint = Color.White)
+                            Text("Choose playback device", color = Color.White, modifier = Modifier.weight(1f))
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        TextButton(onClick = { outputVisible = false }) { Text("Done", color = Color.White) }
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -541,5 +595,5 @@ private fun PlayerMoreMenuButton(
                 onShowDetailsDialog = { bottomSheetPageState.show { ShowMediaInfo(mediaMetadata.id) } },
                 onDismiss = menuState::dismiss)
         }
-    }, tint = iconButtonColor, glass = true, backdrop = backdrop)
+    }, tint = iconButtonColor, glass = true, backdrop = backdrop, glassTint = textButtonColor)
 }

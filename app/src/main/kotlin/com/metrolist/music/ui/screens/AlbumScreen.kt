@@ -4,6 +4,9 @@
  */
 
 package com.metrolist.music.ui.screens
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.ui.graphics.Color
+import com.metrolist.music.ui.components.glass.AppleCollectionSurface
 import com.metrolist.music.ui.components.glass.liquidGlassSource
 import com.metrolist.music.extensions.toMediaItem
 import com.metrolist.music.ui.components.glass.AppleIcon
@@ -199,7 +202,9 @@ fun AlbumScreen(
         }
     }
 
+    AppleCollectionSurface(albumWithSongs?.album?.thumbnailUrl) {
     LazyColumn(
+        modifier = Modifier.fillMaxSize(),
         contentPadding = LocalPlayerAwareWindowInsets.current.asPaddingValues(),
     ) {
         val albumWithSongs = albumWithSongs
@@ -335,6 +340,7 @@ fun AlbumScreen(
     }
 
     TopAppBar(
+            colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent, scrolledContainerColor = MaterialTheme.colorScheme.surface),
         title = {
             if (inSelectMode) {
                 Text(pluralStringResource(R.plurals.n_selected, selection.size, selection.size))
@@ -403,4 +409,5 @@ fun AlbumScreen(
             }
         },
     )
+    }
 }

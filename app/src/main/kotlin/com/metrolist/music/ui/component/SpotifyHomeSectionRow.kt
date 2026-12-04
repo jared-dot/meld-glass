@@ -203,7 +203,7 @@ fun SpotifyPlaylistSectionRow(
             key = { "spotify_playlist_${it.id}" }
         ) { playlist ->
             val playlistItem = remember(playlist.id) { playlist.toPlaylistItem() }
-            com.metrolist.music.ui.components.glass.AppleEditorialCard(playlistItem.title, "Playlist", playlistItem.thumbnail, width = 165.dp, modifier = Modifier.padding(horizontal = 6.dp).combinedClickable(onClick = { onPlaylistClick(playlist) }, onLongClick = onPlaylistLongClick?.let { cb -> { cb(playlist) } }))
+            com.metrolist.music.ui.components.glass.AppleEditorialCard(playlistItem.title, playlist.owner?.displayName ?: "Playlist", playlistItem.thumbnail, width = 165.dp, modifier = Modifier.padding(horizontal = 6.dp).combinedClickable(onClick = { onPlaylistClick(playlist) }, onLongClick = onPlaylistLongClick?.let { cb -> { cb(playlist) } }))
         }
     }
 }

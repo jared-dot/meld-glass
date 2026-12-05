@@ -9,90 +9,141 @@ permissions:
   contents: read
 
 concurrency:
-  group: glass-apk-${{ github.ref }}
+  group: meld-glass-apk-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   foss:
     runs-on: ubuntu-24.04
     timeout-minutes: 60
-    env:
-      KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-      KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-      LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
-      LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
     steps:
       - uses: actions/checkout@v4
-      - name: Validate UI update mechanism
-        run: python3 -m unittest discover -s .github/scripts -p test_apply_ui_update.py
-      - name: Apply optional UI update archive
-        run: python3 .github/scripts/apply_ui_update.py
+        with:
+          persist-credentials: false
+
+      - name: Extract full source into clean workspace
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path, PurePosixPath
+          from zipfile import ZipFile
+          import stat
+
+          archive = Path('meld-source.zip')
+          dest = Path('build-source')
+          if dest.exists() or dest.is_symlink():
+              raise SystemExit('Build directory must not already exist')
+          required = {'gradlew', 'gradle/wrapper/gradle-wrapper.jar',
+                      'gradle/wrapper/gradle-wrapper.properties',
+                      'gradle/libs.versions.toml', 'settings.gradle.kts',
+                      'build.gradle.kts', 'app/build.gradle.kts',
+                      'innertube/build.gradle.kts'}
+          with ZipFile(archive) as z:
+              seen = set()
+              files = set()
+              for info in z.infolist():
+                  name = info.filename
+                  path = PurePosixPath(name)
+                  mode = stat.S_IFMT(info.external_attr >> 16)
+                  if (not path.parts or path.is_absolute() or '\\' in name
+                      or ':' in name or '..' in path.parts or '.git' in path.parts
+                      or name != path.as_posix() + ('/' if info.is_dir() else '')
+                      or mode not in (0, stat.S_IFREG, stat.S_IFDIR)
+                      or path.as_posix().casefold() in seen
+                      or path.suffix.lower() in ('.jks', '.keystore')
+                      or path.name == 'local.properties'):
+                      raise SystemExit(f'Unsafe or duplicate ZIP member: {name}')
+                  seen.add(path.as_posix().casefold())
+                  if not info.is_dir():
+                      files.add(path.as_posix())
+              if not required <= files:
+                  raise SystemExit(f'Missing source files: {sorted(required - files)}')
+              if z.testzip() is not None:
+                  raise SystemExit('Source ZIP failed CRC verification')
+              dest.mkdir()
+              z.extractall(dest)
+          print(f'Extracted {len(files)} files to {dest}')
+          PY
+
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
+
       - uses: gradle/actions/setup-gradle@v4
+
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
         with:
           packages: 'platform-tools platforms;android-37.0'
+          log-accepted-android-sdk-licenses: false
+
       - name: Verify Android SDK
+        shell: bash
         run: |
           sdkmanager --version
           SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
           if [ ! -e "$SDK/platforms/android-37" ]; then
             ln -s "$SDK/platforms/android-37.0" "$SDK/platforms/android-37"
           fi
-          test -f "$SDK/platforms/android-37/android.jar" 
+          test -f "$SDK/platforms/android-37/android.jar"
+
       - name: Make Gradle executable
+        working-directory: build-source
         run: chmod +x ./gradlew
-      - name: Prepare signing key
+
+      - name: Decode persistent signing key
+        working-directory: build-source
+        shell: bash
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-        shell: bash
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          set -euo pipefail
-          if [[ -z "$KEYSTORE_BASE64" ]]; then
-            if [[ -n "$KEYSTORE_PASSWORD$KEY_ALIAS$KEY_PASSWORD" ]]; then
-              echo '::error::Incomplete signing secrets: KEYSTORE_BASE64 is missing.'
+          for secret in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [[ -z "${!secret}" ]]; then
+              echo "::error::Missing required signing secret: $secret"
               exit 1
             fi
-            echo '::warning::No signing secrets supplied. Debug signing is ephemeral on GitHub runners; do not distribute this APK for persistent updates.'
-          else
-            if [[ -z "$KEYSTORE_PASSWORD" || -z "$KEY_ALIAS" || -z "$KEY_PASSWORD" ]]; then
-              echo '::error::All four signing secrets are required for persistent signing.'
-              exit 1
-            fi
-            umask 077
-            printf '%s' "$KEYSTORE_BASE64" | base64 --decode > app/meld-glass.jks
-            test -s app/meld-glass.jks
-            echo "KEYSTORE_FILE=$GITHUB_WORKSPACE/app/meld-glass.jks" >> "$GITHUB_ENV"
-          fi
-      - name: Ensure debug keystore exists
-        if: env.KEYSTORE_FILE == ''
-        shell: bash
-        run: |
-          mkdir -p "$HOME/.android"
-          if [ ! -f "$HOME/.android/debug.keystore" ]; then
-            keytool -genkeypair -noprompt               -storetype JKS               -keystore "$HOME/.android/debug.keystore"               -storepass android               -keypass android               -alias androiddebugkey               -keyalg RSA               -keysize 2048               -validity 10000               -dname "CN=Android Debug,O=Android,C=US"
-          fi
+          done
+          umask 077
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > app/meld-glass.jks
+          test -s app/meld-glass.jks
+          keytool -list -keystore app/meld-glass.jks \
+            -storepass:env KEYSTORE_PASSWORD -alias "$KEY_ALIAS" > /dev/null
+          echo "KEYSTORE_FILE=$PWD/app/meld-glass.jks" >> "$GITHUB_ENV"
 
-      - name: Build FOSS APK
+      - name: Build signed FOSS APK
+        working-directory: build-source
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
+          LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
         run: ./gradlew :app:assembleFossDebug --console=plain --stacktrace
-      - name: Upload APK
+
+      - name: Verify APK signatures
+        working-directory: build-source
+        shell: bash
+        run: |
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          signer=$(find "$SDK/build-tools" -type f -name apksigner | sort -V | tail -n 1)
+          test -n "$signer"
+          mapfile -d '' apks < <(find app/build/outputs/apk/foss -type f -name '*.apk' -print0)
+          test "${#apks[@]}" -gt 0
+          for apk in "${apks[@]}"; do
+            "$signer" verify --print-certs "$apk"
+          done
+
+      - name: Upload signed APK
         uses: actions/upload-artifact@v4
         with:
           name: meld-glass-foss-apk
-          path: app/build/outputs/apk/foss/**/*.apk
+          path: build-source/app/build/outputs/apk/foss/**/*.apk
           if-no-files-found: error
-      - name: Upload applied UI archive for reproducibility
-        if: success() && hashFiles('ui-update.zip') != ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: meld-glass-ui-update
-          path: ui-update.zip
-          if-no-files-found: error
+
       - name: Remove decoded signing key
         if: always()
-        run: rm -f app/meld-glass.jks
+        run: rm -f build-source/app/meld-glass.jks

@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.sp
 
 import com.metrolist.music.ui.theme.EditorialTitle
 import dev.chrisbanes.haze.HazeState
+import com.metrolist.music.ui.components.glass.AppleMotion
 import com.metrolist.music.ui.components.glass.LocalGlassBackdrop
 import com.metrolist.music.ui.components.glass.liquidGlassSource
 import android.Manifest
@@ -30,6 +31,7 @@ import androidx.fragment.app.FragmentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -1383,9 +1385,9 @@ class MainActivity : FragmentActivity() {
                                         val previousRouteIndex = routeIndexMap[initialState.destination.route] ?: -1
 
                                         if (currentRouteIndex == -1 || currentRouteIndex > previousRouteIndex) {
-                                            slideInHorizontally { it / 8 } + fadeIn(tween(200))
+                                            slideInHorizontally(animationSpec = spring(dampingRatio = AppleMotion.Damping, stiffness = AppleMotion.Stiffness)) { it / 8 } + fadeIn(tween(200))
                                         } else {
-                                            slideInHorizontally { -it / 8 } + fadeIn(tween(200))
+                                            slideInHorizontally(animationSpec = spring(dampingRatio = AppleMotion.Damping, stiffness = AppleMotion.Stiffness)) { -it / 8 } + fadeIn(tween(200))
                                         }
                                     },
                                     exitTransition = {
@@ -1393,9 +1395,9 @@ class MainActivity : FragmentActivity() {
                                         val targetRouteIndex = routeIndexMap[targetState.destination.route] ?: -1
 
                                         if (targetRouteIndex == -1 || targetRouteIndex > currentRouteIndex) {
-                                            slideOutHorizontally { -it / 8 } + fadeOut(tween(200))
+                                            slideOutHorizontally(animationSpec = spring(dampingRatio = AppleMotion.Damping, stiffness = AppleMotion.Stiffness)) { -it / 8 } + fadeOut(tween(200))
                                         } else {
-                                            slideOutHorizontally { it / 8 } + fadeOut(tween(200))
+                                            slideOutHorizontally(animationSpec = spring(dampingRatio = AppleMotion.Damping, stiffness = AppleMotion.Stiffness)) { it / 8 } + fadeOut(tween(200))
                                         }
                                     },
                                     popEnterTransition = {
@@ -1403,9 +1405,9 @@ class MainActivity : FragmentActivity() {
                                         val previousRouteIndex = routeIndexMap[initialState.destination.route] ?: -1
 
                                         if (previousRouteIndex != -1 && previousRouteIndex < currentRouteIndex) {
-                                            slideInHorizontally { it / 8 } + fadeIn(tween(200))
+                                            slideInHorizontally(animationSpec = spring(dampingRatio = AppleMotion.Damping, stiffness = AppleMotion.Stiffness)) { it / 8 } + fadeIn(tween(200))
                                         } else {
-                                            slideInHorizontally { -it / 8 } + fadeIn(tween(200))
+                                            slideInHorizontally(animationSpec = spring(dampingRatio = AppleMotion.Damping, stiffness = AppleMotion.Stiffness)) { -it / 8 } + fadeIn(tween(200))
                                         }
                                     },
                                     popExitTransition = {
@@ -1413,9 +1415,9 @@ class MainActivity : FragmentActivity() {
                                         val targetRouteIndex = routeIndexMap[targetState.destination.route] ?: -1
 
                                         if (currentRouteIndex != -1 && currentRouteIndex < targetRouteIndex) {
-                                            slideOutHorizontally { -it / 8 } + fadeOut(tween(200))
+                                            slideOutHorizontally(animationSpec = spring(dampingRatio = AppleMotion.Damping, stiffness = AppleMotion.Stiffness)) { -it / 8 } + fadeOut(tween(200))
                                         } else {
-                                            slideOutHorizontally { it / 8 } + fadeOut(tween(200))
+                                            slideOutHorizontally(animationSpec = spring(dampingRatio = AppleMotion.Damping, stiffness = AppleMotion.Stiffness)) { it / 8 } + fadeOut(tween(200))
                                         }
                                     },
                                     modifier = Modifier.nestedScroll(topAppBarScrollBehavior.nestedScrollConnection),

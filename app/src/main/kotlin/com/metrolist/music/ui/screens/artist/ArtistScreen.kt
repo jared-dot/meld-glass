@@ -47,7 +47,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
@@ -133,7 +132,6 @@ import com.metrolist.music.ui.utils.resize
 import com.metrolist.music.utils.ArtistNameAliases
 import com.metrolist.music.utils.rememberPreference
 import com.metrolist.music.viewmodels.ArtistViewModel
-import com.valentinilk.shimmer.shimmer
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -310,8 +308,8 @@ fun ArtistScreen(
                                 modifier =
                                     Modifier
                                         .fillMaxSize()
-                                        .shimmer()
-                                        .background(MaterialTheme.colorScheme.onSurface)
+                                        
+                                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = .09f))
                                         .fadingEdge(
                                             top = systemBarsTopPadding + AppBarHeight,
                                             bottom = 200.dp,
@@ -367,9 +365,9 @@ fun ArtistScreen(
                                         modifier =
                                             Modifier
                                                 .size(48.dp)
-                                                .shimmer()
+                                                
                                                 .background(
-                                                    MaterialTheme.colorScheme.onSurface,
+                                                    MaterialTheme.colorScheme.onSurface.copy(alpha = .09f),
                                                     RoundedCornerShape(24.dp),
                                                 ),
                                     )

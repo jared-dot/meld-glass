@@ -5,6 +5,11 @@
 
 package com.metrolist.music.ui.component
 
+import com.metrolist.music.ui.components.glass.applePress
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.background
+import androidx.compose.ui.draw.clip
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -16,7 +21,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
+import com.metrolist.music.ui.components.glass.AppleCard as Card
 import androidx.compose.material3.CardColors
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -30,30 +35,14 @@ import androidx.compose.ui.unit.dp
 fun Material3MenuGroup(
     items: List<Material3MenuItemData>
 ) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp))
+        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .65f))) {
         items.forEachIndexed { index, item ->
-            val shape = when {
-                items.size == 1 -> RoundedCornerShape(24.dp)
-                index == 0 -> RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp, bottomStart = 6.dp, bottomEnd = 6.dp)
-                index == items.size - 1 -> RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = 24.dp, bottomEnd = 24.dp)
-                else -> RoundedCornerShape(6.dp)
-            }
-
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .animateContentSize(),
-                shape = shape,
-                colors = item.cardColors ?: CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f)
-                ),
-                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-            ) {
-                Material3MenuItemRow(item = item)
-            }
+            Material3MenuItemRow(item = item)
+            if (index < items.lastIndex) androidx.compose.material3.HorizontalDivider(
+                modifier = Modifier.padding(start = 52.dp), thickness = 0.5.dp,
+                color = MaterialTheme.colorScheme.outlineVariant,
+            )
         }
     }
 }
@@ -62,11 +51,12 @@ fun Material3MenuGroup(
 private fun Material3MenuItemRow(
     item: Material3MenuItemData
 ) {
+    val source = remember { MutableInteractionSource() }
     Row(
-        modifier = Modifier
+        modifier = Modifier.applePress(source, item.onClick != null)
             .fillMaxWidth()
             .clickable(
-                enabled = item.onClick != null,
+                interactionSource = source, indication = null, enabled = item.onClick != null,
                 onClick = { item.onClick?.invoke() }
             )
             .padding(horizontal = 20.dp, vertical = 16.dp),

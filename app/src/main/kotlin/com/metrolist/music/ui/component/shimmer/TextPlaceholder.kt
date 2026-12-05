@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.dp
 fun TextPlaceholder(
     modifier: Modifier = Modifier,
     height: Dp = 16.dp,
-    shape: CornerBasedShape = RoundedCornerShape(0.dp)
+    shape: CornerBasedShape = RoundedCornerShape(5.dp)
 ) {
     Box(
         modifier = modifier
@@ -33,6 +33,6 @@ fun TextPlaceholder(
             .height(height)
             .fillMaxWidth(remember { 0.25f + Random.nextFloat() * 0.5f })
             .clip(shape)
-            .background(MaterialTheme.colorScheme.onSurface)
+            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = .09f))
     )
 }

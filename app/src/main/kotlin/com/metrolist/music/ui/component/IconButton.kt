@@ -5,6 +5,7 @@
 
 package com.metrolist.music.ui.component
 
+import com.metrolist.music.ui.components.glass.applePress
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
@@ -63,7 +64,7 @@ fun ResizableIconButton(
 @Composable
 fun IconButton(
     onClick: () -> Unit,
-    onLongClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     colors: IconButtonColors = IconButtonDefaults.iconButtonColors(),
@@ -72,6 +73,7 @@ fun IconButton(
 ) {
     Box(
         modifier = modifier
+            .applePress(interactionSource, enabled)
             .minimumInteractiveComponentSize()
             .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
             .clip(CircleShape)
@@ -82,14 +84,11 @@ fun IconButton(
                 enabled = enabled,
                 role = Role.Button,
                 interactionSource = interactionSource,
-                indication = ripple(
-                    bounded = false,
-                    radius = 24.dp
-                ),
+                indication = null,
             ),
         contentAlignment = Alignment.Center,
     ) {
-        val contentColor = colors.contentColor
+        val contentColor = if (enabled) colors.contentColor else colors.disabledContentColor
         CompositionLocalProvider(LocalContentColor provides contentColor, content = content)
     }
 }

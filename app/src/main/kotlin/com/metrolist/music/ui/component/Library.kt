@@ -38,7 +38,7 @@ fun LibraryArtistListItem(
     ArtistListItem(
         artist = artist,
         trailingContent = {
-            androidx.compose.material3.IconButton(
+            com.metrolist.music.ui.components.glass.AppleIconButton(
                 onClick = {
                     menuState.show {
                         ArtistMenu(
@@ -108,7 +108,7 @@ fun LibraryAlbumListItem(
     isActive = isActive,
     isPlaying = isPlaying,
     trailingContent = {
-        androidx.compose.material3.IconButton(
+        com.metrolist.music.ui.components.glass.AppleIconButton(
             onClick = {
                 menuState.show {
                     AlbumMenu(
@@ -178,7 +178,7 @@ fun LibraryPlaylistListItem(
     PlaylistListItem(
     playlist = playlist,
     trailingContent = {
-        androidx.compose.material3.IconButton(
+        com.metrolist.music.ui.components.glass.AppleIconButton(
             onClick = {
                 menuState.show {
                     if (playlist.playlist.isEditable || playlist.songCount != 0) {

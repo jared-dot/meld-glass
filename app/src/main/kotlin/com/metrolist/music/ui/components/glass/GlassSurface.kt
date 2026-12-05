@@ -77,7 +77,7 @@ fun Modifier.liquidGlass(
     val reduced = reduceEffects || accessibility?.isTouchExplorationEnabled == true
     val effect = resolveGlassEffect(role, Build.VERSION.SDK_INT, backdrop != null, reduced)
     val base = surfaceColor.copy(alpha = 1f)
-    val fallback = base.copy(alpha = if (reduced || role == GlassRole.Background || backdrop != null) 1f else .30f)
+    val fallback = base.copy(alpha = if (reduced || role == GlassRole.Background || backdrop != null || role == GlassRole.BottomSheet) 1f else .82f)
     val tint = base.copy(alpha = when (role) {
         GlassRole.BottomSheet -> .76f
         GlassRole.ActiveControl -> .20f
@@ -93,9 +93,9 @@ fun Modifier.liquidGlass(
     val border = remember(darkGlass) {
         Brush.verticalGradient(
             listOf(
-                Color.White.copy(alpha = if (darkGlass) 0.46f else 0.88f),
+                Color.White.copy(alpha = if (darkGlass) 0.30f else 0.88f),
                 Color.White.copy(alpha = if (darkGlass) 0.10f else 0.22f),
-                Color.Black.copy(alpha = if (darkGlass) 0.25f else 0.09f),
+                Color.White.copy(alpha = if (darkGlass) 0.06f else 0.30f),
             ),
         )
     }

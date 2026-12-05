@@ -26,7 +26,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import com.metrolist.music.ui.components.glass.AppleIconButton as IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -497,7 +497,7 @@ fun LibraryPlaylistsScreen(
                     // Spotify session expired banner
                     if (needsSpotifyReLogin) {
                         item(key = "spotify_relogin_banner") {
-                            androidx.compose.material3.Card(
+                            com.metrolist.music.ui.components.glass.AppleCard(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -523,7 +523,7 @@ fun LibraryPlaylistsScreen(
                                         color = MaterialTheme.colorScheme.onErrorContainer,
                                         modifier = Modifier.weight(1f),
                                     )
-                                    androidx.compose.material3.TextButton(
+                                    com.metrolist.music.ui.components.glass.AppleTextButton(
                                         onClick = {
                                             navController.navigate("settings/spotify/login")
                                         },
@@ -541,7 +541,7 @@ fun LibraryPlaylistsScreen(
                     // Spotify playlists failed to load banner
                     if (isSpotifyActive && !needsSpotifyReLogin && isUsingFallback && spotifyPlaylists.isEmpty()) {
                         item(key = "spotify_load_error_banner") {
-                            androidx.compose.material3.Card(
+                            com.metrolist.music.ui.components.glass.AppleCard(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -567,7 +567,7 @@ fun LibraryPlaylistsScreen(
                                         color = MaterialTheme.colorScheme.onErrorContainer,
                                         modifier = Modifier.weight(1f),
                                     )
-                                    androidx.compose.material3.TextButton(
+                                    com.metrolist.music.ui.components.glass.AppleTextButton(
                                         onClick = { spotifyViewModel.loadPlaylists() },
                                     ) {
                                         Text(
@@ -768,7 +768,7 @@ fun LibraryPlaylistsScreen(
                             key = "spotify_load_error_banner",
                             span = { GridItemSpan(maxLineSpan) },
                         ) {
-                            androidx.compose.material3.Card(
+                            com.metrolist.music.ui.components.glass.AppleCard(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(horizontal = 16.dp, vertical = 8.dp),
@@ -794,7 +794,7 @@ fun LibraryPlaylistsScreen(
                                         color = MaterialTheme.colorScheme.onErrorContainer,
                                         modifier = Modifier.weight(1f),
                                     )
-                                    androidx.compose.material3.TextButton(
+                                    com.metrolist.music.ui.components.glass.AppleTextButton(
                                         onClick = { spotifyViewModel.loadPlaylists() },
                                     ) {
                                         Text(

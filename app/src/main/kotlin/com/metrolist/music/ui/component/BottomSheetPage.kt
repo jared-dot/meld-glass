@@ -72,7 +72,7 @@ fun BottomSheetPage(
             state.isVisible = false
         },
         sheetState = sheetState,
-        containerColor = Color.Transparent,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         contentColor = MaterialTheme.colorScheme.onSurface,
         dragHandle = {
@@ -84,10 +84,7 @@ fun BottomSheetPage(
                     .background(MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f))
             )
         },
-        modifier = modifier.fillMaxHeight().liquidGlass(
-            GlassRole.BottomSheet, LocalGlassBackdrop.current,
-            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), surfaceColor = background,
-        )
+        modifier = modifier
     ) {
         Column(
             modifier = Modifier

@@ -24,6 +24,10 @@ jobs:
       LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
     steps:
       - uses: actions/checkout@v4
+      - name: Validate UI update mechanism
+        run: python3 -m unittest discover -s .github/scripts -p test_apply_ui_update.py
+      - name: Apply optional UI update archive
+        run: python3 .github/scripts/apply_ui_update.py
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -81,6 +85,13 @@ jobs:
         with:
           name: meld-glass-foss-apk
           path: app/build/outputs/apk/foss/**/*.apk
+          if-no-files-found: error
+      - name: Upload applied UI archive for reproducibility
+        if: success() && hashFiles('ui-update.zip') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: meld-glass-ui-update
+          path: ui-update.zip
           if-no-files-found: error
       - name: Remove decoded signing key
         if: always()

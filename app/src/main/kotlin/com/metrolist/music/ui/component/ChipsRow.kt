@@ -32,11 +32,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AssistChip
+import com.metrolist.music.ui.components.glass.AppleAssist as AssistChip
 import androidx.compose.material3.AssistChipDefaults
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
+import com.metrolist.music.ui.components.glass.AppleMenu as DropdownMenu
+import com.metrolist.music.ui.components.glass.AppleMenuItem as DropdownMenuItem
+import com.metrolist.music.ui.components.glass.AppleFilter as FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme

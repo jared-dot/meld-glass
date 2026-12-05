@@ -4,6 +4,7 @@
  */
 
 package com.metrolist.music.ui.component
+import com.metrolist.music.ui.components.glass.AppleMotion
 
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
@@ -35,7 +36,7 @@ fun PlayerSliderTrack(
     trackHeight: Dp = 6.dp,
     dragging: Boolean = false
 ) {
-    val animatedHeight by animateDpAsState(if (dragging) trackHeight + 5.dp else trackHeight, spring(), label = "scrubberHeight")
+    val animatedHeight by animateDpAsState(if (dragging) trackHeight + 5.dp else trackHeight, spring(dampingRatio = AppleMotion.Damping, stiffness = AppleMotion.Stiffness), label = "scrubberHeight")
     val inactiveTrackColor = colors.inactiveTrackColor
     val activeTrackColor = colors.activeTrackColor
     val inactiveTickColor = colors.inactiveTickColor

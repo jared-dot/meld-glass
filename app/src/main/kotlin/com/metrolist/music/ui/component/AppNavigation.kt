@@ -4,6 +4,8 @@
  */
 
 package com.metrolist.music.ui.component
+import com.metrolist.music.ui.components.glass.applePress
+import com.metrolist.music.ui.components.glass.AppleMotion
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -47,8 +49,6 @@ import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationRail
-import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -82,6 +82,7 @@ private fun isRouteSelected(currentRoute: String?, screenRoute: String, navigati
     return false
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun AppNavigationRail(
     navigationItems: List<Screens>,
@@ -92,77 +93,33 @@ fun AppNavigationRail(
     onSearchLongClick: (() -> Unit)? = null,
     onHomeLongHold: (() -> Unit)? = null,
 ) {
-    val containerColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainer
-    val haptics = LocalHapticFeedback.current
-    val viewConfiguration = LocalViewConfiguration.current
-
-    NavigationRail(
-        modifier = modifier.padding(horizontal = 6.dp, vertical = 12.dp)
-            .liquidGlass(GlassRole.Navigation, shape = CircleShape, surfaceColor = containerColor),
-        containerColor = Color.Transparent
-    ) {
-        Spacer(modifier = Modifier.weight(1f))
-
-        navigationItems.forEach { screen ->
-            val isSelected = remember(currentRoute, screen.route) {
-                isRouteSelected(currentRoute, screen.route, navigationItems)
-            }
-            val iconScale by animateFloatAsState(if (isSelected) 1.08f else 1f, spring(), label = "glassTabScale")
-            val currentIsSelected by rememberUpdatedState(isSelected)
-            val iconRes = remember(isSelected, screen) {
-                if (isSelected) screen.iconIdActive else screen.iconIdInactive
-            }
-
-            val isSearchItem = screen == Screens.Search && onSearchLongClick != null
-            val isHomeHoldItem = screen == Screens.Home && onHomeLongHold != null
-            val interactionSource = remember { MutableInteractionSource() }
-
-            // Long press detection using InteractionSource
-            if (isSearchItem || isHomeHoldItem) {
-                LaunchedEffect(interactionSource) {
-                    var isLongClick = false
-                    interactionSource.interactions.collectLatest { interaction ->
-                        when (interaction) {
-                            is PressInteraction.Press -> {
-                                isLongClick = false
-                                delay(if (isHomeHoldItem) 15_000L else viewConfiguration.longPressTimeoutMillis)
-                                isLongClick = true
-                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                if (isHomeHoldItem) onHomeLongHold?.invoke() else onSearchLongClick?.invoke()
-                            }
-                            is PressInteraction.Release -> {
-                                if (!isLongClick) {
-                                    onItemClick(screen, currentIsSelected)
-                                }
-                            }
-                            is PressInteraction.Cancel -> {
-                                isLongClick = false
-                            }
-                        }
+    if (navigationItems.isEmpty()) return
+    val selectedIndex = navigationItems.indexOfFirst { isRouteSelected(currentRoute, it.route, navigationItems) }
+    val backdrop = LocalGlassBackdrop.current
+    Column(modifier.fillMaxHeight().padding(horizontal = 6.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.width(72.dp).liquidGlass(GlassRole.Navigation, backdrop, CircleShape).padding(4.dp).selectableGroup()) {
+            val offset by animateDpAsState(60.dp * selectedIndex.coerceAtLeast(0).toFloat(),
+                spring(dampingRatio = AppleMotion.Damping, stiffness = AppleMotion.Stiffness), label = "railLens")
+            if (selectedIndex >= 0) Box(Modifier.offset(y = offset).fillMaxWidth().height(60.dp)
+                .liquidGlass(GlassRole.ActiveControl, backdrop, CircleShape))
+            Column {
+                navigationItems.forEachIndexed { index, screen ->
+                    val selected = index == selectedIndex
+                    val source = remember { MutableInteractionSource() }
+                    Column(Modifier.fillMaxWidth().height(60.dp).applePress(source).clip(CircleShape)
+                        .semantics { this.selected = selected }
+                        .combinedClickable(interactionSource = source, indication = null,
+                            onClick = { onItemClick(screen, selected) },
+                            onLongClick = when (screen) { Screens.Search -> onSearchLongClick; Screens.Home -> onHomeLongHold; else -> null }),
+                        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                        val tint = if (selected) AppleRed else MaterialTheme.colorScheme.onSurface
+                        Icon(painterResource(if (selected) screen.iconIdActive else screen.iconIdInactive), stringResource(screen.titleId), Modifier.size(24.dp), tint = tint)
+                        Text(stringResource(screen.titleId), fontSize = 10.sp, color = tint, maxLines = 1)
                     }
                 }
             }
-
-            NavigationRailItem(
-                selected = isSelected,
-                onClick = {
-                    if (!isSearchItem && !isHomeHoldItem) {
-                        onItemClick(screen, currentIsSelected)
-                    }
-                    // Long presses are handled via InteractionSource
-                },
-                interactionSource = interactionSource,
-                icon = {
-                    Icon(
-                        painter = painterResource(id = iconRes),
-                        contentDescription = stringResource(screen.titleId),
-                        modifier = Modifier.graphicsLayer { scaleX = iconScale; scaleY = iconScale }
-                    )
-                }
-            )
         }
-
-        Spacer(modifier = Modifier.weight(1f))
     }
 }
 
@@ -187,8 +144,8 @@ fun AppNavigationBar(
         .liquidGlass(GlassRole.Navigation, backdrop, surfaceColor = MaterialTheme.colorScheme.surface)
         .padding(horizontal = 5.dp, vertical = 4.dp).selectableGroup()) {
         val tabWidth = maxWidth / navigationItems.size.toFloat()
-        val offset by animateDpAsState(tabWidth * selectedIndex.coerceAtLeast(0).toFloat(), spring(dampingRatio = .78f, stiffness = 380f), label = "slidingGlassLens")
-        val lensAlpha by animateFloatAsState(if (selectedIndex < 0) 0f else 1f, spring(), label = "lensVisibility")
+        val offset by animateDpAsState(tabWidth * selectedIndex.coerceAtLeast(0).toFloat(), spring(dampingRatio = AppleMotion.Damping, stiffness = AppleMotion.Stiffness), label = "slidingGlassLens")
+        val lensAlpha by animateFloatAsState(if (selectedIndex < 0) 0f else 1f, spring(dampingRatio = AppleMotion.Damping, stiffness = AppleMotion.Stiffness), label = "lensVisibility")
         if (lensAlpha > 0f) {
             Box(Modifier.offset(x = offset).width(tabWidth).fillMaxHeight().graphicsLayer { alpha = lensAlpha }
                 .liquidGlass(GlassRole.ActiveControl, backdrop, CircleShape, surfaceColor = MaterialTheme.colorScheme.surface)
@@ -198,9 +155,10 @@ fun AppNavigationBar(
             navigationItems.forEachIndexed { index, screen ->
                 val selected = index == selectedIndex
                 val tint = if (selected) AppleRed else MaterialTheme.colorScheme.onSurface.copy(alpha = .78f)
-                val scale by animateFloatAsState(if (selected) 1.10f else 1f, spring(dampingRatio = .72f), label = "tabMagnification")
-                Column(Modifier.weight(1f).fillMaxHeight().clip(CircleShape).semantics { this.selected = selected }
-                    .combinedClickable(onClick = { onItemClick(screen, selected) }, onLongClick = when (screen) { Screens.Search -> onSearchLongClick; Screens.Home -> onHomeLongHold; else -> null }),
+                val scale by animateFloatAsState(if (selected) 1.10f else 1f, spring(dampingRatio = AppleMotion.Damping, stiffness = AppleMotion.Stiffness), label = "tabMagnification")
+                val source = remember { MutableInteractionSource() }
+                Column(Modifier.weight(1f).fillMaxHeight().applePress(source).clip(CircleShape).semantics { this.selected = selected }
+                    .combinedClickable(interactionSource = source, indication = null, onClick = { onItemClick(screen, selected) }, onLongClick = when (screen) { Screens.Search -> onSearchLongClick; Screens.Home -> onHomeLongHold; else -> null }),
                     horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                     Icon(painterResource(if (selected) screen.iconIdActive else screen.iconIdInactive), stringResource(screen.titleId), Modifier.size(24.dp).graphicsLayer { scaleX = scale; scaleY = scale }, tint = tint)
                     Text(stringResource(screen.titleId), fontSize = 11.sp, color = tint, maxLines = 1, overflow = TextOverflow.Ellipsis)

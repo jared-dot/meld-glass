@@ -20,7 +20,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.metrolist.music.ui.components.glass.AppleTextButton as TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
@@ -39,9 +39,9 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.ElevatedCard
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Button
+import com.metrolist.music.ui.components.glass.AppleCard as ElevatedCard
+import com.metrolist.music.ui.components.glass.AppleGlassButton as FilledTonalButton
+import com.metrolist.music.ui.components.glass.AppleButton as Button
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.shrinkVertically
@@ -550,12 +550,12 @@ fun SleepTimerDialog(
             ) {
                 TextButton(
                     onClick = onDismiss,
-                    shapes = ButtonDefaults.shapes(),
+
                 ) {
                     Text(stringResource(android.R.string.cancel))
                 }
-                androidx.compose.material3.Button(
-                    shapes = ButtonDefaults.shapes(),
+                com.metrolist.music.ui.components.glass.AppleButton(
+
                     onClick = {
                             val (finalRepeat, finalDayTimes) =
                                 when (selectedRepeat) {

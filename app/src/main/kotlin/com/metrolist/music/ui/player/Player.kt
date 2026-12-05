@@ -4,6 +4,7 @@
  */
 
 package com.metrolist.music.ui.player
+import com.metrolist.music.ui.components.glass.AppleMotion
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.runtime.CompositionLocalProvider
@@ -80,7 +81,7 @@ import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
+import com.metrolist.music.ui.components.glass.AppleDialog as AlertDialog
 import androidx.compose.material3.ContainedLoadingIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -92,7 +93,7 @@ import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import com.metrolist.music.ui.components.glass.AppleTextButton as TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -304,7 +305,7 @@ fun BottomSheetPlayer(
     val backdrop = remember { dev.chrisbanes.haze.HazeState() }
     val colors = rememberArtworkPalette(metadata?.thumbnailUrl)
     val trackGlass = lerp(colors.first(), Color.Black, .32f)
-    val artworkScale by animateFloatAsState(if (effectivePlaying) 1f else .88f, spring(), label = "artworkScale")
+    val artworkScale by animateFloatAsState(if (effectivePlaying) 1f else .88f, spring(dampingRatio = AppleMotion.Damping, stiffness = AppleMotion.Stiffness), label = "artworkScale")
     BottomSheet(state = state, modifier = modifier, background = {
         Box(Modifier.fillMaxSize().liquidGlassSource(backdrop)) {
             ArtworkMesh(colors, Modifier.fillMaxSize(), animated = state.isExpanded, scrim = Color.Black.copy(alpha = .32f))
@@ -339,12 +340,12 @@ fun BottomSheetPlayer(
                             AppleIcon(R.drawable.skip_previous, "Previous", connection::seekToPrevious, modifier = Modifier.size(62.dp), tint = Color.White, iconSize = 42.dp, enabled = canPrev && !guest)
                             val transportInteraction = remember { MutableInteractionSource() }
                             val transportPressed by transportInteraction.collectIsPressedAsState()
-                            val transportScale by animateFloatAsState(if (transportPressed) .86f else 1f, spring(dampingRatio = .58f), label = "transportPress")
+                            val transportScale by animateFloatAsState(if (transportPressed) .86f else 1f, spring(dampingRatio = AppleMotion.Damping, stiffness = AppleMotion.Stiffness), label = "transportPress")
                             val transportIcon = if (guest) { if (muted) R.drawable.volume_off else R.drawable.volume_up } else if (effectivePlaying) R.drawable.pause else R.drawable.play
                             Box(Modifier.size(80.dp).graphicsLayer { scaleX = transportScale; scaleY = transportScale }
                                 .clip(CircleShape).clickable(interactionSource = transportInteraction, indication = null, role = androidx.compose.ui.semantics.Role.Button) { if (guest) connection.toggleMute() else connection.togglePlayPause() }, contentAlignment = Alignment.Center) {
                                 AnimatedContent(targetState = transportIcon, transitionSpec = {
-                                    (fadeIn(tween(150)) + scaleIn(initialScale = .76f, animationSpec = spring(dampingRatio = .68f))) togetherWith (fadeOut(tween(100)) + scaleOut(targetScale = .82f, animationSpec = tween(100)))
+                                    (fadeIn(tween(150)) + scaleIn(initialScale = .76f, animationSpec = spring(dampingRatio = AppleMotion.Damping, stiffness = AppleMotion.Stiffness))) togetherWith (fadeOut(tween(100)) + scaleOut(targetScale = .82f, animationSpec = tween(100)))
                                 }, label = "playPauseMorph") { icon ->
                                     Icon(painterResource(icon), if (guest) "Mute or unmute" else if (icon == R.drawable.pause) "Pause" else "Play", Modifier.size(64.dp), tint = Color.White)
                                 }
@@ -427,7 +428,7 @@ private fun AppleSlider(value: Float, enabled: Boolean, onChange: (Float) -> Uni
     val interaction = remember { MutableInteractionSource() }
     val dragging by interaction.collectIsDraggedAsState()
     val pressed by interaction.collectIsPressedAsState()
-    val height by animateDpAsState(if (dragging || pressed) 10.dp else 6.dp, label = "scrubberHeight")
+    val height by animateDpAsState(if (dragging || pressed) 10.dp else 6.dp, spring(dampingRatio = AppleMotion.Damping, stiffness = AppleMotion.Stiffness), label = "scrubberHeight")
     Slider(value = value.coerceIn(0f, 1f), onValueChange = onChange, onValueChangeFinished = onFinish, enabled = enabled,
         interactionSource = interaction, modifier = modifier.height(32.dp), thumb = {}, track = { slider ->
             Box(Modifier.fillMaxWidth().height(height).clip(CircleShape).background(Color.White.copy(alpha = .24f))) {

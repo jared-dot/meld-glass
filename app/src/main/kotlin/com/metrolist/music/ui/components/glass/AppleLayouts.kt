@@ -48,7 +48,7 @@ fun AppleIcon(icon: Int, description: String, onClick: () -> Unit, modifier: Mod
     val shape = CircleShape
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (pressed) .88f else 1f, spring(dampingRatio = .65f), label = "controlPress")
+    val scale by animateFloatAsState(if (pressed) .88f else 1f, spring(dampingRatio = AppleMotion.Damping, stiffness = AppleMotion.Stiffness), label = "controlPress")
     Box(modifier.graphicsLayer { scaleX = scale; scaleY = scale }.sizeIn(minWidth = 44.dp, minHeight = 44.dp).then(
         if (glass) Modifier.liquidGlass(GlassRole.ActiveControl, backdrop, shape, surfaceColor = glassTint)
         else Modifier.clip(shape).background(fill, shape)
@@ -60,7 +60,8 @@ fun AppleIcon(icon: Int, description: String, onClick: () -> Unit, modifier: Mod
 @Composable
 fun AppleCapsule(label: String, icon: Int, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, backdrop: dev.chrisbanes.haze.HazeState? = LocalCollectionBackdrop.current) {
     val shape = RoundedCornerShape(28.dp)
-    Row(modifier.height(48.dp).then(if (backdrop != null) Modifier.liquidGlass(GlassRole.FrostedPanel, backdrop, shape) else Modifier.clip(shape).background(MaterialTheme.colorScheme.onSurface.copy(alpha = .075f)).border(1.dp, Color.White.copy(alpha = .45f), shape)).clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+    val interaction = remember { MutableInteractionSource() }
+    Row(modifier.applePress(interaction, enabled).height(48.dp).then(Modifier.liquidGlass(GlassRole.FrostedPanel, backdrop, shape, surfaceColor = MaterialTheme.colorScheme.surfaceContainerHigh)).clickable(interactionSource = interaction, indication = null, enabled = enabled, role = Role.Button, onClick = onClick),
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
         Icon(painterResource(icon), null, Modifier.size(20.dp), tint = AppleRed.copy(alpha = if (enabled) 1f else .35f))
         Spacer(Modifier.width(8.dp))
@@ -120,7 +121,7 @@ fun ApplePlaylistArtwork(artwork: String?, title: String, modifier: Modifier = M
     }
 }
 
-private val LocalCollectionBackdrop = staticCompositionLocalOf<HazeState?> { null }
+internal val LocalCollectionBackdrop = staticCompositionLocalOf<HazeState?> { null }
 
 /** Separate captured artwork from collection UI to avoid self-refraction. */
 @Composable

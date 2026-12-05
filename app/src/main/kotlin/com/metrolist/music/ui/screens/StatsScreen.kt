@@ -706,7 +706,7 @@ fun StatsScreen(
                     )
 
                     if (sArtists.isNotEmpty()) {
-                        androidx.compose.material3.IconButton(onClick = clearArtistSelection) {
+                        com.metrolist.music.ui.components.glass.AppleIconButton(onClick = clearArtistSelection) {
                             Icon(
                                 painter = painterResource(R.drawable.close),
                                 contentDescription = "Clear Artists",
@@ -721,7 +721,7 @@ fun StatsScreen(
         },
         navigationIcon = {
             if (inSelectMode) {
-                androidx.compose.material3.IconButton(onClick = onExitSelectionMode) {
+                com.metrolist.music.ui.components.glass.AppleIconButton(onClick = onExitSelectionMode) {
                     Icon(
                         painter = painterResource(R.drawable.close),
                         contentDescription = "Select Button",
@@ -757,7 +757,7 @@ fun StatsScreen(
                     onCheckedChange = {
                     },
                 )
-                androidx.compose.material3.IconButton(
+                com.metrolist.music.ui.components.glass.AppleIconButton(
                     enabled = selection.isNotEmpty(),
                     onClick = {
                     },
@@ -768,7 +768,7 @@ fun StatsScreen(
                     )
                 }
             } else if (!isSearching) {
-                androidx.compose.material3.IconButton(
+                com.metrolist.music.ui.components.glass.AppleIconButton(
                     onClick = { isSearching = true },
                 ) {
                     Icon(

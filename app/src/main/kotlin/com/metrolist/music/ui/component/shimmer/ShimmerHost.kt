@@ -31,24 +31,10 @@ fun ShimmerHost(
     showGradient: Boolean = true,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val baseModifier = modifier
-        .shimmer()
-        .graphicsLayer(alpha = 0.99f)
-
     Column(
         horizontalAlignment = horizontalAlignment,
         verticalArrangement = verticalArrangement,
-        modifier = if (showGradient) {
-            baseModifier.drawWithContent {
-                drawContent()
-                drawRect(
-                    brush = Brush.verticalGradient(listOf(Color.Black, Color.Transparent)),
-                    blendMode = BlendMode.DstIn,
-                )
-            }
-        } else {
-            baseModifier
-        },
+        modifier = modifier,
         content = content,
     )
 }

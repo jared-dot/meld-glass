@@ -5,6 +5,9 @@
 
 package com.metrolist.music.ui.theme
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Shapes
+import androidx.compose.ui.unit.dp
 import android.graphics.Bitmap
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -41,6 +44,9 @@ fun MetrolistTheme(
         background = Color.Black, surface = Color.Black, onBackground = Color.White, onSurface = Color.White,
         surfaceVariant = Color(0xFF242426), onSurfaceVariant = Color(0xFFB3B3B8),
         surfaceContainer = Color(0xFF19191B), surfaceContainerHigh = Color(0xFF29292B),
+        surfaceContainerLow = Color(0xFF121214), surfaceContainerLowest = Color.Black, surfaceContainerHighest = Color(0xFF343438),
+        inverseSurface = Color(0xFFF2F2F7), inverseOnSurface = Color.Black, inversePrimary = Color(0xFFB90F2B),
+        surfaceTint = Color.Transparent, outlineVariant = Color(0xFF38383C),
         primaryContainer = Color(0xFF3E1820), onPrimaryContainer = Color.White,
         secondaryContainer = Color(0xFF29292B), onSecondaryContainer = Color.White,
         tertiaryContainer = Color(0xFF3E1820), onTertiaryContainer = Color.White, onSecondary = Color.Black, onTertiary = Color.White,
@@ -50,6 +56,9 @@ fun MetrolistTheme(
         background = Color.White, surface = Color.White, onBackground = Color.Black, onSurface = Color.Black,
         surfaceVariant = Color(0xFFF2F2F7), onSurfaceVariant = Color(0xFF646469),
         surfaceContainer = Color(0xFFF7F7F9), surfaceContainerHigh = Color(0xFFEDEDF0),
+        surfaceContainerLow = Color(0xFFFAFAFB), surfaceContainerLowest = Color.White, surfaceContainerHighest = Color(0xFFE5E5EA),
+        inverseSurface = Color(0xFF242426), inverseOnSurface = Color.White, inversePrimary = Color(0xFFFF647B),
+        surfaceTint = Color.Transparent, outlineVariant = Color(0xFFDADAE0),
         primaryContainer = Color(0xFFFFE5E9), onPrimaryContainer = Color(0xFF9D1428),
         secondaryContainer = Color(0xFFF2F2F7), onSecondaryContainer = Color.Black,
         tertiaryContainer = Color(0xFFFFE5E9), onTertiaryContainer = Color(0xFF9D1428), onSecondary = Color.White, onTertiary = Color.White,
@@ -59,6 +68,7 @@ fun MetrolistTheme(
     MaterialTheme(
         colorScheme = colorScheme,
         typography = MeldTypography,
+        shapes = Shapes(extraSmall = RoundedCornerShape(8.dp), small = RoundedCornerShape(12.dp), medium = RoundedCornerShape(18.dp), large = RoundedCornerShape(24.dp), extraLarge = RoundedCornerShape(30.dp)),
     ) {
         CompositionLocalProvider(
             LocalGlassAppearance provides GlassAppearance(darkTheme, pureBlack),

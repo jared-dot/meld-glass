@@ -80,7 +80,7 @@ import com.metrolist.music.ui.component.Material3SettingsItem
 import com.metrolist.music.ui.utils.backToMain
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-import androidx.compose.material3.Button
+import com.metrolist.music.ui.components.glass.AppleButton as Button
 
 private data class Contributor(
     val name: String,

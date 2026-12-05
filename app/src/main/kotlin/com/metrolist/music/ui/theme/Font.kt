@@ -13,8 +13,15 @@ val bbhBartle = FontFamily(
 
 private val BaseTypography = Typography()
 
-// Retain Material body/label metrics for existing list rows and controls.
+// Editorial titles and compact, neutral list and control typography.
 val MeldTypography = BaseTypography.copy(
+    bodyLarge = BaseTypography.bodyLarge.copy(fontFamily = FontFamily.SansSerif, fontSize = 17.sp, lineHeight = 23.sp, letterSpacing = 0.sp),
+    bodyMedium = BaseTypography.bodyMedium.copy(fontFamily = FontFamily.SansSerif, fontSize = 15.sp, lineHeight = 20.sp, letterSpacing = 0.sp),
+    bodySmall = BaseTypography.bodySmall.copy(fontFamily = FontFamily.SansSerif, fontSize = 13.sp, lineHeight = 17.sp, letterSpacing = 0.sp),
+    labelLarge = BaseTypography.labelLarge.copy(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, letterSpacing = 0.sp),
+    labelMedium = BaseTypography.labelMedium.copy(fontFamily = FontFamily.SansSerif, fontSize = 13.sp, letterSpacing = 0.sp),
+    titleLarge = BaseTypography.titleLarge.copy(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.4).sp),
+    titleMedium = BaseTypography.titleMedium.copy(fontFamily = FontFamily.SansSerif, fontWeight = FontWeight.SemiBold, letterSpacing = 0.sp),
     displayLarge = BaseTypography.displayLarge.copy(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Bold,

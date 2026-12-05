@@ -270,15 +270,15 @@ inline fun ListItem(
                 .clip(RoundedCornerShape(14.dp))
                 .background(
                     color = // selected active
-                        if (isSelected == true) MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
-                        else MaterialTheme.colorScheme.secondaryContainer
+                        if (isSelected == true) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
+                        else MaterialTheme.colorScheme.onSurface.copy(alpha = .075f)
                 )
         } else if (isSelected == true) {
             modifier // inactive selected
                 .height(ListItemHeight + 6.dp)
                 .padding(horizontal = 12.dp)
                 .clip(RoundedCornerShape(14.dp))
-                .background(color = MaterialTheme.colorScheme.inversePrimary.copy(alpha = 0.4f))
+                .background(color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
         } else {
             modifier // default
                 .height(ListItemHeight + 6.dp)
@@ -323,7 +323,8 @@ inline fun ListItem(
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Bold,
+                color = if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                fontWeight = FontWeight.Medium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
